@@ -1,0 +1,418 @@
+<!-- Page Title -->
+<div class="sub-page-title dark-background"></div>
+<!-- End Page Title -->
+<section id="service-details" class="service-details section">
+    <div class="container">
+        <div class="row mb-3">
+            <div class="col-md-12 text-center">
+                <h4>
+                    <i class="bi bi-info-circle"></i> Detail Pendaftaran
+                </h4>
+                <small>Uraian dan informasi lengkap mengenai status pendaftaran event</small>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <?php
+                    //Menampilkan Notifikasi Proses
+                    if(!empty($_SESSION['notifikasi_proses'])){
+                        echo '<div class="alert alert-success alert-dismissible fade show" role="alert">';
+                        echo '  '.$_SESSION['notifikasi_proses'].'';
+                        echo '  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+                        echo '</div><br>';
+                        //Hapus Session Notifikasi Proses
+                        unset($_SESSION['notifikasi_proses']);
+                    }
+                ?>
+            </div>
+        </div>
+        <?php
+            //Apabila ID Tidak Ada
+            if(empty($_GET['id'])){
+                include "_Page/Error/no_id.php";
+                exit;
+            }
+            //Buat Variabel
+            $id_event=validateAndSanitizeInput($_GET['id']);
+
+            //Validasi Akses Pengguna
+            if(empty($_SESSION['id_member_login'])&&empty($_SESSION['id_member_login'])){
+                include "_Page/Error/no_access.php";
+                $_SESSION['url_back']="index.php?Page=DetailPendaftaranEvent&id=$id_event";
+                exit;
+            }
+            //Apabila Session Sudah Expired
+            if($_SESSION['login_expired']<date('Y-m-d H:i:s')){
+                include "_Page/Error/no_access.php";
+                $_SESSION['url_back']="index.php?Page=DetailPendaftaranEvent&id=$id_event";
+                exit;
+            }
+
+            //Perpanjang Session Akses Member
+            $email_member=$_SESSION['email'];
+            $id_member_login=$_SESSION['id_member_login'];
+            $UpdateSessionMemberLogin=UpdateSessionMemberLogin($url_server,$xtoken,$email_member,$id_member_login);
+
+            //Bersihkan Variabel
+            $id_event=validateAndSanitizeInput($id_event);
+
+            //Buka Detail Event
+            $GetDetailEvent=DetailEvent($url_server,$xtoken,$id_event);
+            $response_detail_event=json_decode($GetDetailEvent,true);
+            //Apabila Terjadi Kesalahan Pada Saat Memperpanjang Session
+            if($response_detail_event['response']['code']!==200){
+                echo '  <div class="container">';
+                echo '      <div class="row gy-5">';
+                echo '          <div class="col-md-4"></div>';
+                echo '              <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">';
+                echo '                  <div class="service-box">';
+                echo '                      <div class="alert alert-danger alert-dismissible fade show" role="alert">';
+                echo '                          <small>';
+                echo '                              '.$response['response']['message'].'';
+                echo '                          </small>';
+                echo '                      </div>';
+                echo '                  </div>';
+                echo '              </div>';
+                echo '          <div class="col-md-4"></div>';
+                echo '      </div>';
+                echo '  </div>';
+                exit;
+            }
+            $metadata_detail_event=$response_detail_event['metadata'];
+            $tanggal_mulai=$metadata_detail_event['tanggal_mulai'];
+            $tanggal_selesai=$metadata_detail_event['tanggal_selesai'];
+            $mulai_pendaftaran=$metadata_detail_event['mulai_pendaftaran'];
+            $selesai_pendaftaran=$metadata_detail_event['selesai_pendaftaran'];
+            $nama_event=$metadata_detail_event['nama_event'];
+            
+            //Tampilkan Informasi Event
+            echo '
+                <div class="container">
+                <div class="row">
+                    <div class="col-12">
+                        <a href="index.php?Page=DetailEvent&id='.$id_event.'">
+                            <i class="bi bi-chevron-left"></i> Kembali
+                        </a>
+                    </div>
+                </div>
+                    <div class="row mb-2">
+                        <div class="col-12">
+                            <div class="box_custome">
+                                <div class="services-list">
+                                    <div class="row mb-2">
+                                        <div class="col-12 mobile-text"><b>Informasi Event</b></div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-4 mobile-text"><small>Nama Event</small></div>
+                                        <div class="col-1"><small>:</small></div>
+                                        <div class="col-7 mobile-text">
+                                            <small>
+                                                '.$nama_event.'
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-4 mobile-text"><small>Pelaksanaan</small></div>
+                                        <div class="col-1"><small>:</small></div>
+                                        <div class="col-7 mobile-text">
+                                            <small>
+                                                '.date('d F Y', strtotime($tanggal_mulai)).' ('.date('H:i', strtotime($tanggal_mulai)).' s/d '.date('H:i T', strtotime($tanggal_selesai)).')
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-4 mobile-text"><small>Pendaftaran</small></div>
+                                        <div class="col-1"><small>:</small></div>
+                                        <div class="col-7 mobile-text">
+                                            <small>
+                                                '.date('d F Y', strtotime($mulai_pendaftaran)).' s/d '.date('d F Y', strtotime($mulai_pendaftaran)).'
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ';
+                
+            //Buka Daftar Peserta Berdasarkan Member
+            $DaftarPesertaByMember=DaftarPesertaByMember($url_server,$xtoken,$id_member_login,$id_event,$email_member);
+            $response_peserta_member=json_decode($DaftarPesertaByMember,true);
+            
+            //Apabila Terjadi Kesalahan Pada Saat Menampilkan Daftar Peserta
+            if($response_peserta_member['response']['code']!==200){
+                echo '
+                    <div class="alert alert-danger">
+                        '.$response['response']['message'].'
+                    </div>
+                ';
+                exit;
+            }
+
+            $metadata_peserta_member=$response_peserta_member['metadata']['list_peserta'];
+            $detail_transaksi=$response_peserta_member['metadata']['detail_transaksi'];
+        ?>
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <?php
+                        //Jika Transaksi Belum Ada Ijinkan Bersangkutan Tambah Peserta
+                        if(empty($detail_transaksi['kode_transaksi'])){
+                            echo '
+                                <button type="button" class="button_pendaftaran" data-bs-toggle="modal" data-bs-target="#ModalTambahPeserta" data-id1="'.$id_event.'" data-id2="'.$id_member_login.'">
+                                    <i class="bi bi-plus"></i> Tambah Peserta
+                                </button>
+                            ';
+                        }
+                    ?>
+                </div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-12">
+                    <div class="box_custome">
+                        <div class="services-list">
+                            <?php
+                                if(empty(count($metadata_peserta_member))){
+                                    echo '
+                                        <div class="alert alert-danger mobile-text">Belum ada daftar peserta</div>
+                                    ';
+                                }else{
+                                    $no=1;
+                                    $jumlah_tagihan=0;
+                                    foreach ($metadata_peserta_member as $metadata_peserta_member_list) {
+                                        $id_event_peserta=$metadata_peserta_member_list['id_event_peserta'];
+                                        $status=$metadata_peserta_member_list['status'];
+                                        $biaya_pendaftaran=$metadata_peserta_member_list['biaya_pendaftaran'];
+                                        $kategori=$metadata_peserta_member_list['kategori'];
+                                        $email=$metadata_peserta_member_list['email'];
+                                        $list_assesment=$metadata_peserta_member_list['list_assesment'];
+                                        $biaya_pendaftaran_format='Rp ' . number_format($biaya_pendaftaran, 0, ',', '.');
+                                        //Routing Status
+                                        if($status=="Lunas"){
+                                            $label_status='<span class="badge bg-success">Lunas</span>';
+                                        }else{
+                                            $label_status='<span class="badge bg-danger">Pending</span>';
+                                        }
+                                        $jumlah_tagihan=$jumlah_tagihan+$biaya_pendaftaran;
+                                        echo '<div class="row mb-3 border-1 border-bottom">';
+                                        echo '  <div class="col-10 mb-2 mobile-text"><b>'.$no.'. '.$metadata_peserta_member_list['nama'].'</b></div>';
+                                        if(empty($detail_transaksi['kode_transaksi'])){
+                                            echo '  
+                                                <div class="col-2 mb-2 text-end">
+                                                    <a href="javascript:void(0);" class="" data-bs-toggle="modal" data-bs-target="#ModalHapusPeserta" data-id1="'.$id_event_peserta.'" data-id2="'.$id_member_login.'">
+                                                        <i class="bi bi-x-circle"></i>
+                                                    </a>
+                                                </div>
+                                            ';
+                                        }
+                                        echo '  <div class="col-12 mb-2 mobile-text">';
+                                        echo '  
+                                            <div class="row mb-2">
+                                                <div class="col-4"><small>Email</small></div>
+                                                <div class="col-1"><small>:</small></div>
+                                                <div class="col-7"><small>'.$email.'</small></div>
+                                            </div>
+                                        ';
+
+                                        foreach ($list_assesment as $list_assesment_list) {
+                                            echo '  
+                                                <div class="row mb-2">
+                                                    <div class="col-4"><small>'.$list_assesment_list['form_name'].'</small></div>
+                                                    <div class="col-1"><small>:</small></div>
+                                                    <div class="col-7"><small>'.$list_assesment_list['assesment_value'].'</small></div>
+                                                </div>
+                                            ';
+                                        }
+                                        
+                                        echo '  
+                                            <div class="row mb-2">
+                                                <div class="col-4"><small>Kategori</small></div>
+                                                <div class="col-1"><small>:</small></div>
+                                                <div class="col-7"><small>'.$kategori.'</small></div>
+                                            </div>
+                                        ';
+
+                                        echo '  
+                                            <div class="row mb-2">
+                                                <div class="col-4"><small>Biaya Pendaftaran</small></div>
+                                                <div class="col-1"><small>:</small></div>
+                                                <div class="col-7"><small>'.$biaya_pendaftaran_format.'</small></div>
+                                            </div>
+                                        ';
+
+                                        echo '  </div>';
+                                        echo '</div>';
+                                        $no++;
+                                    }
+                                    $jumlah_tagihan_format='Rp ' . number_format($jumlah_tagihan, 0, ',', '.');
+                                    echo '
+                                        <div class="row mb-2 border-1 border-bottom">
+                                            <div class="col-4 mb-3 mobile-text">Subtotal</div>
+                                            <div class="col-1 mb-3 mobile-text">:</div>
+                                            <div class="col-7 mb-3 mobile-text">'.$jumlah_tagihan_format.'</div>
+                                        </div>
+                                    ';
+                                    //Jika Kode transaksi belum ada 
+                                    if(empty($detail_transaksi['kode_transaksi'])){
+                                        echo '
+                                            <div class="row mb-2">
+                                                <div class="col-12 mb-3">
+                                                    <button type="button" class="button_keranjang" data-bs-toggle="modal" data-bs-target="#ModalSimpanTransaksi" data-id1="'.$id_event.'" data-id2="'.$id_member_login.'">
+                                                        <i class="bi bi-arrow-right-circle"></i> Lanjutkan Pembayaran
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ';
+                                    }
+
+                                    //Jika Sudah Ada Transaksi
+                                    if(!empty($detail_transaksi['kode_transaksi'])){
+                                        $kode_transaksi=$detail_transaksi['kode_transaksi'];
+                                        $datetime=$detail_transaksi['datetime'];
+                                        $tagihan=$detail_transaksi['tagihan'];
+                                        if(!empty($detail_transaksi['ppn_pph'])){
+                                            $ppn_pph=$detail_transaksi['ppn_pph'];
+                                        }else{
+                                            $ppn_pph=0;
+                                        }
+                                        if(!empty($detail_transaksi['biaya_layanan'])){
+                                            $biaya_layanan=$detail_transaksi['biaya_layanan'];
+                                        }else{
+                                            $biaya_layanan=0;
+                                        }
+                                        if(!empty($detail_transaksi['potongan_lainnya'])){
+                                            $potongan_lainnya=$detail_transaksi['potongan_lainnya'];
+                                        }else{
+                                            $potongan_lainnya=0;
+                                        }
+                                        if(!empty($detail_transaksi['jumlah'])){
+                                            $jumlah=$detail_transaksi['jumlah'];
+                                        }else{
+                                            $jumlah=0;
+                                        }
+                                        $status_pembayaran=$detail_transaksi['status'] ?? "";
+
+                                        //Format Rupiah
+                                        $tagihan_format='Rp ' . number_format($tagihan, 0, ',', '.');
+                                        $ppn_pph_format='Rp ' . number_format($ppn_pph, 0, ',', '.');
+                                        $biaya_layanan_format='Rp ' . number_format($biaya_layanan, 0, ',', '.');
+                                        $jumlah_format='Rp ' . number_format($jumlah, 0, ',', '.');
+                                        echo '
+                                            <div class="row mb-2">
+                                                <div class="col-4 mobile-text"><small>Kode Transaksi</small></div>
+                                                <div class="col-1 mobile-text"><small>:</small></div>
+                                                <div class="col-7 mobile-text"><small>'.$kode_transaksi.'</small></div>
+                                            </div>
+                                            <div class="row mb-2">
+                                                <div class="col-4 mobile-text"><small>Tanggal/Jam</small></div>
+                                                <div class="col-1 mobile-text"><small>:</small></div>
+                                                <div class="col-7 mobile-text"><small>'.$datetime.'</small></div>
+                                            </div>
+                                            <div class="row mb-2">
+                                                <div class="col-4 mobile-text"><small>Subtotal</small></div>
+                                                <div class="col-1 mobile-text"><small>:</small></div>
+                                                <div class="col-7 mobile-text"><small>'.$tagihan_format.'</small></div>
+                                            </div>
+                                            <div class="row mb-2">
+                                                <div class="col-4 mobile-text"><small>PPN/PPH</small></div>
+                                                <div class="col-1 mobile-text"><small>:</small></div>
+                                                <div class="col-7 mobile-text"><small>'.$ppn_pph_format.'</small></div>
+                                            </div>
+                                            <div class="row mb-2">
+                                                <div class="col-4 mobile-text"><small>Biaya Layanan</small></div>
+                                                <div class="col-1 mobile-text"><small>:</small></div>
+                                                <div class="col-7 mobile-text"><small>'.$biaya_layanan_format.'</small></div>
+                                            </div>
+                                            <div class="row mb-2 border-1 border-bottom">
+                                                <div class="col-4 mb-3"><b>Total</b></div>
+                                                <div class="col-1 mb-3"><b>:</b></div>
+                                                <div class="col-7 mb-3"><b>'.$jumlah_format.'</b></div>
+                                            </div>
+                                        ';
+
+                                        if($status_pembayaran!=="Lunas"){
+                                            if(!empty($jumlah)){
+                                                //Tampilkan Petunjuk Pembayaran
+                                                echo '<div class="row mb-3 mt-3">';
+                                                echo '  <div class="col-md-12">';
+                                                echo '      <div class="alert alert-info alert-dismissible fade show" role="alert">';
+                                                echo '          <small class="mobile-text">';
+                                                echo '              Berikut ini langkah-langkah pembayaran yang perlu anda ketahui :';
+                                                echo '              <ol>';
+                                                echo '                  <li>Klik pada tombol <i>Bayar Sekarang</i> pada bagian akhir halaman.</li>';
+                                                echo '                  <li>Sistem akan menampilkan pesan <i>Popup</i> yang berisi kode transaksi dan uraian pembayaran.</li>';
+                                                echo '                  <li>Klik pada tombol <i>Lanjutkan Pembayaran</i> kemudian pilih metode pembayaran yang anda inginkan.</li>';
+                                                echo '                  <li>Ikuti petunjuk pembayaran sesuai metode yang anda pilih.</li>';
+                                                echo '                  <li>Setelah anda menyelesaikan pembayaran, silahkan refresh halaman ini untuk mengetahui pembaharuan status pendaftaran anda.</li>';
+                                                echo '                  <li>Apabila terdapat kendala dalam proses pembayaran tersebut, silahkan hubungi kami pada kontak yang ada pada halaman beranda.</li>';
+                                                echo '              </ol>';
+                                                echo '          </small>';
+                                                echo '      </div>';
+                                                echo '  </div>';
+                                                echo '</div>';
+                                                //Tampilkan Tombol
+                                                echo '
+                                                    <div class="row mb-3">
+                                                        <div class="col-md-12">
+                                                            <div class="form-check">
+                                                                <input class="form-check-input" checked type="checkbox" name="konfirmasi_pembayaran_pendaftaran" id="konfirmasi_pembayaran_pendaftaran"  value="Ya">
+                                                                <label class="form-check-label" for="konfirmasi_pembayaran_pendaftaran">
+                                                                    <small>
+                                                                       Saya setuju dan telah membaca berbagai ketentuan dan peraturan yang telah ditetapkan.
+                                                                    </small>
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ';
+                                                echo '
+                                                    <div class="row mb-3">
+                                                        <div class="col-md-6 mb-2">
+                                                            <button type="button" class="button_keranjang" data-bs-toggle="modal" data-bs-target="#ModalBayarEvent" data-id="'.$kode_transaksi.'">
+                                                                <i class="bi bi-coin"></i> Bayar Sekarang
+                                                            </button>
+                                                        </div>
+                                                        <div class="col-md-6 mb-2">
+                                                            <button type="button" class="button_batal" data-bs-toggle="modal" data-bs-target="#ModalPembatalanTransaks" data-id1="'.$kode_transaksi.'" data-id2="'.$id_member_login.'">
+                                                                <i class="bi bi-x"></i> Batalkan Transaksi
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ';
+                                            }else{
+
+                                                //Jika Pendaftaran Gratis
+                                                echo '<div class="row mb-3 mt-5">';
+                                                echo '  <div class="col-md-12 text-center">';
+                                                echo '      <h1 class="text-success"><i class="bi bi-check-circle"></i></h1>';
+                                                echo '      <small class="mobile-text text-success">';
+                                                echo '          Biaya pendaftaran gratis.';
+                                                echo '      </small>';
+                                                echo '  </div>';
+                                                echo '</div>';
+                                            }
+                                        }else{
+                                            //Jika Sudah Menyelesaikan Pendaftaran
+                                            echo '<div class="row mb-3 mt-5">';
+                                            echo '  <div class="col-md-12 text-center">';
+                                            echo '      <h1 class="text-success"><i class="bi bi-check-circle"></i></h1>';
+                                            echo '      <small class="mobile-text text-success">';
+                                            echo '          Anda sudah menyelesaikan pendaftaran event ini.';
+                                            echo '      </small>';
+                                            echo '  </div>';
+                                            echo '</div>';
+                                        }
+                                    }
+                                }
+                            ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+

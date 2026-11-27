@@ -1,0 +1,136 @@
+# Aturan Dasar dan Prinsip Dasar Yang Perlu Dipatui
+Sistem harus memiliki stabilitas tinggi dengan mempertimbangkan alur kerja yang logis dan tidak menimbulkan resiko kesalahan yang fatal.
+Project ini adalah kode warisan yang menggunakan struktur lama, kurang rapih dan tidak menerapkan praktik baik. Oleh sebab itu, banyak hal yang tidak relevan. Saya membutuhkan bantuan agent AI untuk melakukan perbaikan, pengembangan dan evaluasi dengan aturan-aturan yang kita sepakati bersama. Saya juga ingin melakukan update pada tampilan antar muka website ini. Saya berharap AI agent code melakukan setiap perubahan dengan hati-hati. Menjawab dengan jujur, memahami dan mengakui kekurangan, kelemahan pribadi. 
+
+## Aturan Umum
+- Pelajari bagaimana data ditampilkan, load dengan javascript (jquery).
+- Jangan pernah melakukan perubahan reverse berdasarkan commit.
+- Jangan pernah membuat folder baru tanpa izin.
+- Jangan pernah mengira-ngira tanpa referensi, selalu tanyakan untuk mendapatkan jawaban yang pasti.
+- Jangan pernah generate atau membuat gambar, vidio atau media lainnya.
+- Jangan pernah menggunakan pustaka / dependensi dengan CDN tanpa ijin.
+- Jangan pernah menambahkan fitur apapun selain yang diminta.
+- Dilarang mengarang tampilan tanpa referensi yang jelas.
+- Selalu mempertimbangkan optimalisasi kecepatan dan efisiensi
+- Untuk mempermudah developer atau pengguna, maka setiap kali perubahan perlu dokumentasi yang jelas dan tertulis pada `README.md`.
+- Jangan pernah membaca commit lebih dari 2 langkah terbaru pada repository. Anggap repository terbaru adalah perubahan yang paling relevan. 
+- Menggunakan script PHP yang sesuai untuk versi PHP yang digunakan pada project ini sesuai `README.md`.
+
+## Penjelasan Aturan Untuk Dokumen `README.md`
+1. Setiap kali ada penambahan, perubahan, atau penghapusan fitur pada kode PHP, HTML/CSS, AI **wajib** memperbarui file `README.md`.
+2. File `README.md` harus selalu memuat daftar fitur aktif (*Active Features*) dan daftar kebutuhan (*Requirements*) yang diperbarui secara real-time.
+3. File `README.md` memuat pedoman instalasi aplikasi dan langkah-langkah yang perlu dilakukan untuk mempersiapkan aplikasi.
+4. File `README.md` memuat deskripsi aplikasi yang mudah dipahami, terdiri dari fungsi dan kegunaan aplikasi serta gambaran umum urgensinya.
+5. File `README.md` memuat daftar dependensi dan pustaka yang digunakan (walapun sudah ada pada package.json) 
+
+## Batasan Teknis
+1. Pustaka dan depedensi NPM selalu dimuat pada folder `node_modules` dan tidak dipanggil menggunakan CDN.
+2. Pustaka dan depedensi composer dimuat pada folder `vendor` yang sudah disediakan.
+3. Pustaka dan depedensi yang tidak diinstal melalui NPM atau composer akan disimpan pada folder `assets\lib`.
+
+## Dokumen Wajib Yang Harus Selalu Dibaca Setiap Kali Akan Melakukan Eksekusi Perintah
+1. `.agentrules`      : Aturan dasar untuk AI agent.
+2. ` README.md`       : Dokumentasi Aplikasi.
+3. `.gitignore`       : Kendali Version Control.
+4. `package-lock.json`: Menjaga Konsistensi Lingkungan Dependensi dan Pustaka Javascript.
+5. `package.json`     : Daftar Dependensi dan Pustaka Javascript.
+6. `package-lock.json`: Memastikan konsistensi versi, mempercepat proses instalasi dan Keamanan & Integritas
+
+## Prinsip Gaya Visual Yang Harus Dijaga
+- Responsif (Mobile First).
+- Gunakan Icon Yang Relevan Dengan Fungsi Fitur Atau Aksi.
+- Setiap transisi harus menggunakan efek yang lembut dan teratur.
+- Utamakan efisiensi sumber daya dan akses cepat serta ringan.
+- Terapkan desain yang bersih dan responsif menggunakan Flexbox atau CSS Grid serta optimalisasi menggunakan bootstrap dan MDB UI KIT.
+- Jangan pernah membuat tampilan tanpa instruksi jelas.
+- Layout Design dapat dilihat di `Design\layout.png`
+- Font Utama : Archivo
+- Font Judul : Arizonia
+- Warna Dasar Latar Belakang : `#D7E7FF`
+
+
+## Aturan Penulisan Kode
+1. Selalu menyertakan komentar pada setiap blok agar mudah dipahami fungsi dan tujuannya
+2. **Semantic & Clean:** Gunakan tag HTML5 semantik (`<header>`, `<main>`, `<section>`, dll.) dan pastikan indentasi konsisten (2 spasi).
+3. **CSS Maintainability:** Tulis CSS yang bersih, terorganisir per bagian (Global, Layout, Component), dan gunakan penamaan kelas yang deskriptif. Hindari *inline style* kecuali sangat mendesak.
+4. **Self-Documenting Code:** Berikan komentar singkat (`/* Komentar Bagian */`) pada bagian-bagian kode CSS/HTML yang penting agar mudah dibaca kembali di masa depan.
+
+## Penjelasan Directory dan File Project
+1. Pengaturan Tampilan :
+  - `assets\css\main.css`       : Style umum yang mempengaruhi semua halaman.
+  - `assets\js\main.js`         : Javascript yang mempengaruhi semua halaman.
+  - `assets\css\fonts`          : Koleksi File Font Yang Digunakan.
+  - `assets\css\fonts\fonts.css`: Mendefinisikan Aturan @font-face
+
+2. Dokumentasi:
+  - `postman\Admin-Webaplication.json`: Dokumentasi postman utama untuk integrasi dengan web admin.
+  - `postman\Email-Gateway.json`      : Dokumentasi Postman untuk dapat terhubung dengan email gateway.
+  - `postman\Raja-Ongkir.json`        : Dokumentasi Postman untuk dapat terhubung dengan raja ongkir
+  
+3. Config dan Helper
+  - `_Config\GlobalFunction.php`: Helper
+  - `_Config\SendLogViewer.php` : Proses Kirim Log Ke Backend
+
+
+4. Komponen Halaman
+Halaman utama `index.php` disusun berdasarkan beberapa komponen terpisah (modular) untuk mempermudah sistem menangani tampilan secara dinamis. 
+Berikut ini peta komponen dan fungsinya :
+  - `_Partial\Copyright.php`  : Berfungsi menampilkan informasi copyright.
+  - `_Partial\Footer.php`     : Berfungsi menyimpan  pemanggilan pustaka dan dependensi javascript.
+  - `_Partial\Header.php`     : Berfungsi menyatakan metatag halaman, menyimpan dan routing pemanggilan pustaka dan dependensi javascript dan css.
+  - `_Partial\Modal.php`      : Routing komponen modal berdasarkan halaman (Oage).
+  - `_Partial\RoutingJs.php`  : Melakukan routing file javascript yang digunakan pada masing-masing fitur halaman.
+  - `_Partial\RoutingPage.php`: Melakukan routing halaman php yang digunakan pada masing-masing fitur halaman.
+
+## Pengaturan Metadata
+1. Terapkan Praktik Baik Optimalisasi Pencarian (SEO)
+2. Dapat digunakan oleh browser apapun.
+
+## Gaya Penulisan Script
+1. PHP
+  - Optimalisasikan Efisiensi baris kode dengan menggunakan helper yang sudah tersedia pada `_Config\GlobalFunction.php`
+  - Insert, Update, Delete dan SELECT database mysql harus menggunakan prepared statment. Apabila ada yang masih menggunakan cara lama maka bantu saya memperbaikinya.
+2. MYSQL
+  - Periksa pada fitur yang sedang diubah atau dibuat mengenai potensi SQL injection.
+  - Optimalisasi query yang digunakan.
+  - Jangan gunakan query langsung, selalu menggunakan **Prepared Statement**
+3. Javascript
+  - Optimalisasikan kinerja sistem dengan menggunakan Jquery.
+
+## Ui dan Interaksi Pengguna
+1. Autofocus
+  - Form yang ditampilkan menggunakan modal, tambahkan autofocus pada form input utama.
+  - Proses autofocus di handle menggunakan jquery.
+2. Preloader
+  - Sebelum menampilkan (reload) setap halaman, guanakan preloader untuk memastikan halaman web sudah dirender secara keseluruhan.
+3. Placeholder UI.
+  - Setiap kali data, proses atau sebuah UI form ditampilkan menggunakan javascript / jquery wajib menggunakan indikator Skeleton Loader atau Loading Spinner.
+  - Skeleton Loader atau Loading Spinner memanfaatkan penggunaan pustaka dan dependensi yang sudah ada, atau membuat class khusus pada css.
+4. Form
+  - Pada form yang wajib diisi, tandai dengan tanda * berwarna merah
+  - Optimalkan penggunaan select2 dengan cara yang benar, tiru fitur yang sudah ada untuk menampilkan select2 pada form.
+5. Card
+  - Jangan gunakan card di dalam card
+  - Jangan gunakan card di dalam modal 
+6. accordion
+  - accordion-body harus memiliki ukuran text lebih kecil dari accordion-header.
+  - Warna accordion-body berbeda dan pada background putih, warnanya lebih cerah dari pada accordion-header.
+  - Agar tidak membingungkan user, warna accordion-body dan accordion-header harus berbeda dengan menerapkan praktik baik UI/UX
+
+## Modal
+Routing modal pada `_Partial\Modal.php` berfungsi agar setiap halaman memiliki konteks modalnya masing-masing. Hal ini dilakukan dengan tujuan efisiensi dan kecepatan halaman yang lebih optimal. Berikut aturan penggunaan modal:
+1. Gunakan modal untuk menampilkan konfirmasi data akan dihapus. Jangan Gunakan sweet alert untuk melakukan konfirmasi penghapusan data, tapi gunakan modal dengan tampilan profesional. Untuk implementasi tampilan modal, tiru dan pelajari bagaimana fitur yang sudah ada.
+2. Gunakan modal untuk menampilkan form, gunakan gaya form vertikal yang sistematis.
+
+## Logging
+Setiap kunjungan pada halaman ini dicatat pada `_Config\SendLogViewer.php`
+
+## Hal Yang Diperbolehkan
+- Bertanya
+- Menghentikan proses jika ada hal yang bertentangan
+- Menulis Dokumentasi di `README.md`
+- Menawarkan Solusi
+- Memberikan petunjuk cara download dependensi, menerapkan font dan pengaturan yang diperlukan diluiar kewenangan anda. 
+
+## Keterangan
+Dokumen `.agentrules` ini adalah acuan aturan yang sangat penting namun masih memungkinkan adanya kesalahan redaksi bahasa atau relevansi dengan konteks yang sedang dikerjakan. Jangan ragu untuk bertanya, melakukan evaluasi dan memperbaharui dokumen ini apabila terdapat kesalahan fatal yang tidak diketahui developer (programer).

@@ -1,0 +1,349 @@
+﻿{
+    "info":  {
+                 "_postman_id":  "a41c654b-3657-4819-873d-c1e6873e83ad",
+                 "name":  "Raja Ongkir",
+                 "description":  "Dokumentasi API Raja Ongkir",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+                 "createdAt":  "2025-01-18T12:37:31.000Z",
+                 "updatedAt":  "2025-01-18T12:43:09.000Z",
+                 "lastUpdatedBy":  "12795177",
+                 "uid":  "12795177-a41c654b-3657-4819-873d-c1e6873e83ad"
+             },
+    "item":  [
+                 {
+                     "name":  "Search Domestic Destination",
+                     "id":  "b1922ce9-43b1-4bbb-8669-c26bc8c29312",
+                     "protocolProfileBehavior":  {
+                                                     "disableBodyPruning":  true
+                                                 },
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "key",
+                                                        "value":  "1fb993e02a67d3ff4c7732df11270a0c",
+                                                        "type":  "text"
+                                                    }
+                                                ],
+                                     "url":  {
+                                                 "raw":  "https://rajaongkir.komerce.id/api/v1/destination/domestic-destination?search=45514\u0026limit=10\u0026offset=0",
+                                                 "protocol":  "https",
+                                                 "host":  [
+                                                              "rajaongkir",
+                                                              "komerce",
+                                                              "id"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "v1",
+                                                              "destination",
+                                                              "domestic-destination"
+                                                          ],
+                                                 "query":  [
+                                                               {
+                                                                   "key":  "search",
+                                                                   "value":  "45514"
+                                                               },
+                                                               {
+                                                                   "key":  "limit",
+                                                                   "value":  "10"
+                                                               },
+                                                               {
+                                                                   "key":  "offset",
+                                                                   "value":  "0"
+                                                               }
+                                                           ]
+                                             }
+                                 },
+                     "response":  [
+                                      {
+                                          "id":  "c0cf7631-0119-4f62-bb80-f2d4c3c9bd8c",
+                                          "name":  "Response",
+                                          "originalRequest":  {
+                                                                  "method":  "GET",
+                                                                  "header":  [
+                                                                                 {
+                                                                                     "key":  "key",
+                                                                                     "value":  "1fb993e02a67d3ff4c7732df11270a0c",
+                                                                                     "type":  "text"
+                                                                                 }
+                                                                             ],
+                                                                  "url":  {
+                                                                              "raw":  "https://rajaongkir.komerce.id/api/v1/destination/domestic-destination?search=cijoho\u0026limit=5\u0026offset=0",
+                                                                              "protocol":  "https",
+                                                                              "host":  [
+                                                                                           "rajaongkir",
+                                                                                           "komerce",
+                                                                                           "id"
+                                                                                       ],
+                                                                              "path":  [
+                                                                                           "api",
+                                                                                           "v1",
+                                                                                           "destination",
+                                                                                           "domestic-destination"
+                                                                                       ],
+                                                                              "query":  [
+                                                                                            {
+                                                                                                "key":  "search",
+                                                                                                "value":  "cijoho"
+                                                                                            },
+                                                                                            {
+                                                                                                "key":  "limit",
+                                                                                                "value":  "5"
+                                                                                            },
+                                                                                            {
+                                                                                                "key":  "offset",
+                                                                                                "value":  "0"
+                                                                                            }
+                                                                                        ]
+                                                                          }
+                                                              },
+                                          "status":  "OK",
+                                          "code":  200,
+                                          "_postman_previewlanguage":  "json",
+                                          "header":  [
+                                                         {
+                                                             "key":  "Date",
+                                                             "value":  "Sat, 18 Jan 2025 12:39:07 GMT"
+                                                         },
+                                                         {
+                                                             "key":  "Content-Type",
+                                                             "value":  "application/json; charset=utf-8"
+                                                         },
+                                                         {
+                                                             "key":  "Transfer-Encoding",
+                                                             "value":  "chunked"
+                                                         },
+                                                         {
+                                                             "key":  "Connection",
+                                                             "value":  "keep-alive"
+                                                         },
+                                                         {
+                                                             "key":  "Cf-Cache-Status",
+                                                             "value":  "DYNAMIC"
+                                                         },
+                                                         {
+                                                             "key":  "Content-Encoding",
+                                                             "value":  "br"
+                                                         },
+                                                         {
+                                                             "key":  "Server",
+                                                             "value":  "cloudflare"
+                                                         },
+                                                         {
+                                                             "key":  "CF-RAY",
+                                                             "value":  "903ea55aca013aed-IAD"
+                                                         },
+                                                         {
+                                                             "key":  "alt-svc",
+                                                             "value":  "h3=\":443\"; ma=86400"
+                                                         }
+                                                     ],
+                                          "cookie":  [
+
+                                                     ],
+                                          "responseTime":  null,
+                                          "body":  "{\n    \"meta\": {\n        \"message\": \"Success Get Domestic Destinations\",\n        \"code\": 200,\n        \"status\": \"success\"\n    },\n    \"data\": [\n        {\n            \"id\": 16332,\n            \"label\": \"CIJOHO, KUNINGAN, KUNINGAN, JAWA BARAT, 45513\",\n            \"subdistrict_name\": \"CIJOHO\",\n            \"district_name\": \"KUNINGAN\",\n            \"city_name\": \"KUNINGAN\",\n            \"province_name\": \"JAWA BARAT\",\n            \"zip_code\": \"45513\"\n        }\n    ]\n}",
+                                          "createdAt":  "2025-01-18T12:41:20.000Z",
+                                          "updatedAt":  "2025-01-18T12:41:27.000Z",
+                                          "uid":  "12795177-c0cf7631-0119-4f62-bb80-f2d4c3c9bd8c"
+                                      }
+                                  ],
+                     "createdAt":  "2025-01-18T12:37:53.000Z",
+                     "updatedAt":  "2025-01-19T17:03:20.000Z",
+                     "uid":  "12795177-b1922ce9-43b1-4bbb-8669-c26bc8c29312"
+                 },
+                 {
+                     "name":  "Calculate Cost",
+                     "id":  "901b87f9-98b7-4620-add5-40edf73e3cf1",
+                     "protocolProfileBehavior":  {
+                                                     "disableBodyPruning":  true
+                                                 },
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "key",
+                                                        "value":  "1fb993e02a67d3ff4c7732df11270a0c",
+                                                        "type":  "text"
+                                                    }
+                                                ],
+                                     "body":  {
+                                                  "mode":  "urlencoded",
+                                                  "urlencoded":  [
+                                                                     {
+                                                                         "key":  "origin",
+                                                                         "value":  "16332",
+                                                                         "type":  "text"
+                                                                     },
+                                                                     {
+                                                                         "key":  "destination",
+                                                                         "value":  "15999",
+                                                                         "type":  "text"
+                                                                     },
+                                                                     {
+                                                                         "key":  "weight",
+                                                                         "value":  "1000",
+                                                                         "type":  "text"
+                                                                     },
+                                                                     {
+                                                                         "key":  "courier",
+                                                                         "value":  "jne",
+                                                                         "type":  "text"
+                                                                     },
+                                                                     {
+                                                                         "key":  "price",
+                                                                         "value":  "lowest",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ]
+                                              },
+                                     "url":  {
+                                                 "raw":  "https://rajaongkir.komerce.id/api/v1/calculate/domestic-cost",
+                                                 "protocol":  "https",
+                                                 "host":  [
+                                                              "rajaongkir",
+                                                              "komerce",
+                                                              "id"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "v1",
+                                                              "calculate",
+                                                              "domestic-cost"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+                                      {
+                                          "id":  "4cce4867-e64a-4354-b6fc-395f97f5abd9",
+                                          "name":  "New Request",
+                                          "originalRequest":  {
+                                                                  "method":  "POST",
+                                                                  "header":  [
+                                                                                 {
+                                                                                     "key":  "key",
+                                                                                     "value":  "1fb993e02a67d3ff4c7732df11270a0c",
+                                                                                     "type":  "text"
+                                                                                 }
+                                                                             ],
+                                                                  "body":  {
+                                                                               "mode":  "urlencoded",
+                                                                               "urlencoded":  [
+                                                                                                  {
+                                                                                                      "key":  "origin",
+                                                                                                      "value":  "16332",
+                                                                                                      "type":  "text"
+                                                                                                  },
+                                                                                                  {
+                                                                                                      "key":  "destination",
+                                                                                                      "value":  "15999",
+                                                                                                      "type":  "text"
+                                                                                                  },
+                                                                                                  {
+                                                                                                      "key":  "weight",
+                                                                                                      "value":  "1000",
+                                                                                                      "type":  "text"
+                                                                                                  },
+                                                                                                  {
+                                                                                                      "key":  "courier",
+                                                                                                      "value":  "jne",
+                                                                                                      "type":  "text"
+                                                                                                  },
+                                                                                                  {
+                                                                                                      "key":  "price",
+                                                                                                      "value":  "lowest",
+                                                                                                      "type":  "text"
+                                                                                                  }
+                                                                                              ],
+                                                                               "options":  {
+                                                                                               "raw":  {
+                                                                                                           "language":  "json"
+                                                                                                       }
+                                                                                           }
+                                                                           },
+                                                                  "url":  {
+                                                                              "raw":  "https://rajaongkir.komerce.id/api/v1/calculate/domestic-cost",
+                                                                              "protocol":  "https",
+                                                                              "host":  [
+                                                                                           "rajaongkir",
+                                                                                           "komerce",
+                                                                                           "id"
+                                                                                       ],
+                                                                              "path":  [
+                                                                                           "api",
+                                                                                           "v1",
+                                                                                           "calculate",
+                                                                                           "domestic-cost"
+                                                                                       ]
+                                                                          }
+                                                              },
+                                          "status":  "OK",
+                                          "code":  200,
+                                          "_postman_previewlanguage":  "json",
+                                          "header":  [
+                                                         {
+                                                             "key":  "Date",
+                                                             "value":  "Sat, 18 Jan 2025 13:02:01 GMT"
+                                                         },
+                                                         {
+                                                             "key":  "Content-Type",
+                                                             "value":  "application/json; charset=utf-8"
+                                                         },
+                                                         {
+                                                             "key":  "Transfer-Encoding",
+                                                             "value":  "chunked"
+                                                         },
+                                                         {
+                                                             "key":  "Connection",
+                                                             "value":  "keep-alive"
+                                                         },
+                                                         {
+                                                             "key":  "cf-cache-status",
+                                                             "value":  "DYNAMIC"
+                                                         },
+                                                         {
+                                                             "key":  "Report-To",
+                                                             "value":  "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=0ZN%2B7ohCGos2JxiFW309u19h6Uuk7pummd%2FO47cxoPvwwCMm81qeJWOMY2ZECC%2B4BgokvZu1%2F%2BEPQLXs%2B0NObdiHvEkX3qa5Zy%2BWwwjY26KV2NkqB8iEfqByn3UG8ZCqHB%2FcnkEskeA%3D\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+                                                         },
+                                                         {
+                                                             "key":  "NEL",
+                                                             "value":  "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+                                                         },
+                                                         {
+                                                             "key":  "Server",
+                                                             "value":  "cloudflare"
+                                                         },
+                                                         {
+                                                             "key":  "CF-RAY",
+                                                             "value":  "903ec6e7e8c7d6c1-IAD"
+                                                         },
+                                                         {
+                                                             "key":  "Content-Encoding",
+                                                             "value":  "br"
+                                                         },
+                                                         {
+                                                             "key":  "alt-svc",
+                                                             "value":  "h3=\":443\"; ma=86400"
+                                                         },
+                                                         {
+                                                             "key":  "server-timing",
+                                                             "value":  "cfL4;desc=\"?proto=TCP\u0026rtt=1968\u0026min_rtt=1818\u0026rtt_var=789\u0026sent=3\u0026recv=5\u0026lost=0\u0026retrans=0\u0026sent_bytes=219\u0026recv_bytes=1179\u0026delivery_rate=796479\u0026cwnd=246\u0026unsent_bytes=0\u0026cid=ae7f9d5994455954\u0026ts=687\u0026x=0\""
+                                                         }
+                                                     ],
+                                          "cookie":  [
+
+                                                     ],
+                                          "responseTime":  null,
+                                          "body":  "{\n    \"meta\": {\n        \"message\": \"Success Calculate Domestic Shipping cost\",\n        \"code\": 200,\n        \"status\": \"success\"\n    },\n    \"data\": [\n        {\n            \"name\": \"Jalur Nugraha Ekakurir (JNE)\",\n            \"code\": \"jne\",\n            \"service\": \"REG\",\n            \"description\": \"Layanan Reguler\",\n            \"cost\": 9000,\n            \"etd\": \"2 day\"\n        },\n        {\n            \"name\": \"Jalur Nugraha Ekakurir (JNE)\",\n            \"code\": \"jne\",\n            \"service\": \"YES\",\n            \"description\": \"Yakin Esok Sampai\",\n            \"cost\": 12000,\n            \"etd\": \"1 day\"\n        },\n        {\n            \"name\": \"Jalur Nugraha Ekakurir (JNE)\",\n            \"code\": \"jne\",\n            \"service\": \"JTR\",\n            \"description\": \"JNE Trucking\",\n            \"cost\": 40000,\n            \"etd\": \"4 day\"\n        },\n        {\n            \"name\": \"Jalur Nugraha Ekakurir (JNE)\",\n            \"code\": \"jne\",\n            \"service\": \"JTR\u003c130\",\n            \"description\": \"JNE Trucking\",\n            \"cost\": 300000,\n            \"etd\": \"4 day\"\n        },\n        {\n            \"name\": \"Jalur Nugraha Ekakurir (JNE)\",\n            \"code\": \"jne\",\n            \"service\": \"JTR\u003e130\",\n            \"description\": \"JNE Trucking\",\n            \"cost\": 450000,\n            \"etd\": \"4 day\"\n        },\n        {\n            \"name\": \"Jalur Nugraha Ekakurir (JNE)\",\n            \"code\": \"jne\",\n            \"service\": \"JTR\u003e200\",\n            \"description\": \"JNE Trucking\",\n            \"cost\": 500000,\n            \"etd\": \"4 day\"\n        }\n    ]\n}",
+                                          "createdAt":  "2025-01-18T13:02:20.000Z",
+                                          "updatedAt":  "2025-01-18T13:02:20.000Z",
+                                          "uid":  "12795177-4cce4867-e64a-4354-b6fc-395f97f5abd9"
+                                      }
+                                  ],
+                     "createdAt":  "2025-01-18T12:43:09.000Z",
+                     "updatedAt":  "2025-01-18T13:02:26.000Z",
+                     "uid":  "12795177-901b87f9-98b7-4620-add5-40edf73e3cf1"
+                 }
+             ]
+}

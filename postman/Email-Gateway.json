@@ -1,0 +1,33 @@
+﻿{
+    "info":  {
+                 "_postman_id":  "65d94a16-68ab-4be3-b5dd-68ce8b761e40",
+                 "name":  "Email Gateway",
+                 "description":  "Service ini berfungsi untuk memberitahu web landing page (client) tentang pengaturan pengiriman pesan melalui email gateway.",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+                 "createdAt":  "2024-11-08T17:57:49.000Z",
+                 "updatedAt":  "2024-11-08T17:59:03.000Z",
+                 "lastUpdatedBy":  "12795177",
+                 "uid":  "12795177-65d94a16-68ab-4be3-b5dd-68ce8b761e40"
+             },
+    "item":  [
+                 {
+                     "name":  "Get Setting",
+                     "id":  "8b863b9b-b79f-46ba-9e74-a29f8060549d",
+                     "protocolProfileBehavior":  {
+                                                     "disableBodyPruning":  true
+                                                 },
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ]
+                                 },
+                     "response":  [
+
+                                  ],
+                     "createdAt":  "2024-11-08T17:59:03.000Z",
+                     "updatedAt":  "2024-11-08T17:59:08.000Z",
+                     "uid":  "12795177-8b863b9b-b79f-46ba-9e74-a29f8060549d"
+                 }
+             ]
+}
