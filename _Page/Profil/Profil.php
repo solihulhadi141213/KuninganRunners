@@ -7,7 +7,7 @@
         include "_Page/Profil/no_access_member.php";
     } else {
 ?>
-<section id="profile" class="home-section section profile-page" aria-labelledby="profile-title">
+<section id="profile" class="home-section section login-page profile-page" aria-labelledby="profile-title">
     <div class="container">
         <header class="home-section-heading">
             <h2 id="profile-title"><i class="bi bi-person-circle" aria-hidden="true"></i> Profil Member</h2>

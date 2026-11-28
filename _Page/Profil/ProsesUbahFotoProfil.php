@@ -141,19 +141,19 @@
                             $code =201; 
                         }else{
                             $arry = json_decode($response, true);
+                            $apiResponse = is_array($arry['response'] ?? null) ? $arry['response'] : [];
                             //Apabila Response Kode Bukan 200
-                            if ($arry['response']['code'] !== 200) {
-                                $message =$arry['response']['message'];
+                            if ((int) ($apiResponse['code'] ?? 0) !== 200) {
+                                $message = $apiResponse['message'] ?? 'Respons server tidak valid saat mengubah foto profil. Reponse : '.$response.'';
                                 $code =201; 
                             }else{
                                 //Apabila Berhasil
                                 $_SESSION['notifikasi_proses']="Ubah Foto Profil Berhasil!";
-                                $message=$arry['response']['message'];
-                                $code =$arry['response']['code'];
+                                $message = $apiResponse['message'] ?? 'Foto profil berhasil diperbarui.';
+                                $code = (int) $apiResponse['code'];
                             }
                         }
                     }
-                    curl_close($curl);
                 }
             }
         }

@@ -4221,6 +4221,29 @@ article.bg_utama {
   box-shadow: 0 4px 12px rgba(16, 37, 66, .16);
 }
 
+.profile-detail-grid {
+  align-items: stretch;
+}
+
+.profile-detail-sidebar,
+.profile-detail-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-detail-sidebar > .box_custome,
+.profile-detail-main > .box_custome {
+  width: 100%;
+}
+
+.profile-detail-sidebar > .box_custome:last-child {
+  flex: 1 1 auto;
+}
+
+.profile-detail-main > .box_custome {
+  flex: 1 1 auto;
+}
+
 .profile-page .box_custome_header {
   border-radius: 0;
   background: #fff;

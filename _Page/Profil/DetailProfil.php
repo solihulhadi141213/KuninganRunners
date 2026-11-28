@@ -101,8 +101,8 @@
             ?>
             </div>
         </div>
-        <div class="row">
-            <div class="col-md-4">
+        <div class="row profile-detail-grid">
+            <div class="col-md-4 profile-detail-sidebar">
                 <div class="box_custome">
                     <div class="box_custome_header">
                         <h4>
@@ -175,7 +175,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-8">
+            <div class="col-md-8 profile-detail-main">
                 <div class="box_custome">
                     <div class="box_custome_header">
                         <h4 class="text-dark">

@@ -170,7 +170,6 @@
                                     }
                                 }
                             }
-                            curl_close($curl);
                         }
                     }
                 }
