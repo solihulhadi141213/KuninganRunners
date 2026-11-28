@@ -104,7 +104,7 @@ Untuk deployment, arahkan web server ke entry point proyek dan pastikan file `.e
 | JavaScript | JavaScript browser, jQuery untuk interaksi dan AJAX; berkas vendor dimuat langsung dari `node_modules` tanpa bundler/build step |
 | Aset UI | Swiper, AOS, GLightbox, Isotope dan ImagesLoaded, ApexCharts, SweetAlert2, serta MDB UI Kit |
 
-Versi Bootstrap di repositori ini diverifikasi dari NPM: deklarasi `package.json` adalah `^6.0.0-alpha.2` dan `npm ls bootstrap --depth=0` melaporkan `6.0.0-alpha.2`. Karena itu, manifest yang ada saat ini **bukan Bootstrap 5**. `_Partial/Head.php` dan `_Partial/Footer.php` memuat CSS dan JavaScript Bootstrap langsung dari `node_modules`; Bootstrap JavaScript dimuat sebagai ES module. Template awal menyebut Bootstrap 5.3.3 pada komentar, tetapi komentar tersebut bukan sumber versi dependensi.
+Versi Bootstrap di repositori ini diverifikasi dari NPM: deklarasi `package.json` adalah `5.3.9` dan `npm ls bootstrap --depth=0` melaporkan `5.3.9`. Karena itu, manifest yang ada saat ini **Bootstrap 5**. `_Partial/Head.php` dan `_Partial/Footer.php` memuat CSS dan JavaScript Bootstrap langsung dari `node_modules`; Bootstrap JavaScript dimuat sebagai ES module. Template awal menyebut Bootstrap 5.3.3 pada komentar, tetapi komentar tersebut bukan sumber versi dependensi.
 
 ### PHP / Composer
 
@@ -120,7 +120,7 @@ Paket berikut adalah dependensi langsung. Kolom versi terkunci mengacu pada vers
 | --- | --- | --- |
 | `aos` | `^2.3.4` | `2.3.4` | Animasi saat elemen masuk ke viewport |
 | `apexcharts` | `^8.9.1` | `8.9.1` | Grafik rute event |
-| `bootstrap` | `^6.0.0-alpha.2` | `6.0.0-alpha.2` | CSS dan komponen interaktif Bootstrap |
+| `bootstrap` | `5.3.9` | `5.3.9` | CSS dan komponen interaktif Bootstrap |
 | `bootstrap-icons` | `^1.13.2` | `1.13.2` | Ikon |
 | `glightbox` | `^3.3.1` | `3.3.1` | Lightbox media |
 | `imagesloaded` | `^5.0.0` | `5.0.0` | Memastikan gambar selesai dimuat sebelum layout Isotope |

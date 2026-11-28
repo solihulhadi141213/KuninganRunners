@@ -30,7 +30,7 @@
                                             echo '<script src="_Page/Merch/Merch.js"></script>';
                                         }else{
                                             if($_GET['Page']=="Testimoni"){
-                                                echo '<script src="_Page/Testimoni/Testimoni.js"></script>';
+                                                echo '<script src="_Page/Testimoni/Testimoni.js?v=2"></script>';
                                             }else{
                                                 if($_GET['Page']=="Vidio"){
                                                     echo '<script src="_Page/Vidio/Vidio.js"></script>';

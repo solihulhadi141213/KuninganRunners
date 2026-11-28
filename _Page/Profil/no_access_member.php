@@ -1,40 +1,19 @@
-<section id="service-details mt-5" class="service-details section">
+<section id="no-access" class="home-section section" aria-labelledby="no-access-title">
     <div class="container">
-        <div class="row gy-5">
-            <div class="col-md-4"></div>
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
-                <div class="service-box">
-                    <div class="row">
-                        <div class="col-md-12 text-center">
-                            <h4 class="text-success">
-                                <i class="bi bi-exclamation-circle"></i> Tidak Ada Akses
-                            </h4>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                <small>
-                                    Sesi akses anda sudah berakhir, silahkan login ulang terlebih dulu untuk melihat halaman ini.
-                                </small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <img src="assets/img/no_access.png" alt="" width="100%">
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <a href="index.php?Page=Login" class="button_pendaftaran">
-                                <i class="bi bi-lock"></i> Halaman Login
-                            </a>
-                        </div>
-                    </div>
+        <header class="home-section-heading mt-4">
+            <h2 id="no-access-title">Akses Profil</h2>
+            <p>Sesi Anda sudah berakhir.</p>
+        </header>
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                <div class="home-empty-state">
+                    <i class="bi bi-lock display-4 d-block mb-3" aria-hidden="true"></i>
+                    <p class="mb-4" role="alert">Silakan login kembali untuk melihat informasi profil dan aktivitas keanggotaan Anda.</p>
+                    <a href="index.php?Page=Login" class="home-more-link">
+                        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Login ke Akun
+                    </a>
                 </div>
             </div>
-            <div class="col-md-4"></div>
         </div>
     </div>
 </section>

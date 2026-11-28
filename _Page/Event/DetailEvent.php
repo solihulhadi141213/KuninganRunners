@@ -1,50 +1,26 @@
-<!-- Page Title -->
-<div class="sub-page-title dark-background">
-</div>
-<section id="service-details" class="service-details section">
+<?php
+    $memberCanRegisterForEvent = !empty($_SESSION['id_member_login'])
+        && !empty($_SESSION['login_expired'])
+        && $_SESSION['login_expired'] >= date('Y-m-d H:i:s');
+?>
+<section id="event-detail" class="home-section section login-page" aria-labelledby="event-detail-title">
     <div class="container">
-        <div class="row">
-            <div class="col-md-12 text-center mb-3">
-                <h4>
-                    <i class="bi bi-calendar"></i> Detail Event
-                </h4>
-                <small>
-                    Berikut ini adalah halaman detail event yang menampilkan secara lengkap informasi event yang anda pilih.
-                </small>
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="col-md-12 text-center">
-                <div class="btn-group">
-                    <a href="index.php" class="btn btn-sm btn-outline-dark">
-                        <i class="bi bi-house"></i> Beranda
-                    </a>
-                    <?php if(!empty($_SESSION['id_member_login'])){ ?>
-                        <a href="index.php?Page=Profil" class="btn btn-sm btn-outline-dark">
-                            <i class="bi bi-person-circle"></i> Profil
-                        </a>
-                    <?php } ?>
-                </div>
-            </div>
+        <header class="home-section-heading">
+            <h2 id="event-detail-title"><i class="bi bi-calendar-event" aria-hidden="true"></i> Detail Event</h2>
+            <p>Informasi lengkap mengenai event yang Anda pilih.</p>
+        </header>
+        <div class="home-section-action mb-4 d-flex justify-content-center flex-wrap gap-2">
+            <a href="index.php" class="btn btn-outline-primary btn-sm"><i class="bi bi-house" aria-hidden="true"></i> Beranda</a>
+            <?php if ($memberCanRegisterForEvent) { ?>
+                <a href="index.php?Page=Profil" class="btn btn-outline-primary btn-sm"><i class="bi bi-person-circle" aria-hidden="true"></i> Profil</a>
+            <?php } ?>
         </div>
     </div>
 <?php
     //Apabila ID Tidak Ada
     if(empty($_GET['id'])){
         echo '  <div class="container">';
-        echo '      <div class="row gy-5">';
-        echo '          <div class="col-md-4"></div>';
-        echo '              <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">';
-        echo '                  <div class="service-box">';
-        echo '                      <div class="alert alert-danger alert-dismissible fade show" role="alert">';
-        echo '                          <small>';
-        echo '                              ID Event Tidak Boleh Kosong!';
-        echo '                          </small>';
-        echo '                      </div>';
-        echo '                  </div>';
-        echo '              </div>';
-        echo '          <div class="col-md-4"></div>';
-        echo '      </div>';
+        echo '      <p class="home-empty-state text-danger" role="alert">ID Event tidak boleh kosong.</p>';
         echo '  </div>';
     }else{
         //Buat Variabel
@@ -53,21 +29,9 @@
         $GetDetailEvent=DetailEvent($url_server,$xtoken,$id_event);
         $response=json_decode($GetDetailEvent,true);
         //Apabila Terjadi Kesalahan Pada Saat Memperpanjang Session
-        if($response['response']['code']!==200){
+        if(!isset($response['response']['code']) || $response['response']['code']!==200){
             echo '  <div class="container">';
-            echo '      <div class="row gy-5">';
-            echo '          <div class="col-md-4"></div>';
-            echo '              <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">';
-            echo '                  <div class="service-box">';
-            echo '                      <div class="alert alert-danger alert-dismissible fade show" role="alert">';
-            echo '                          <small>';
-            echo '                              '.$response['response']['message'].'';
-            echo '                          </small>';
-            echo '                      </div>';
-            echo '                  </div>';
-            echo '              </div>';
-            echo '          <div class="col-md-4"></div>';
-            echo '      </div>';
+            echo '      <p class="home-empty-state text-danger" role="alert">'.htmlspecialchars((string) ($response['response']['message'] ?? 'Detail event tidak dapat dimuat.'), ENT_QUOTES, 'UTF-8').'</p>';
             echo '  </div>';
         }else{
             $metadata=$response['metadata'];
@@ -81,6 +45,20 @@
             $event_poster=$metadata['event_poster'];
             $rute=$metadata['rute'];
             $kategori=$metadata['kategori'];
+            $memberHasEventRegistration = false;
+            if ($memberCanRegisterForEvent) {
+                $memberRegistrationResponse = json_decode(DaftarPesertaByMember(
+                    $url_server,
+                    $xtoken,
+                    $_SESSION['id_member_login'],
+                    $id_event,
+                    $_SESSION['email']
+                ), true);
+                $memberRegistrationList = $memberRegistrationResponse['metadata']['list_peserta'] ?? [];
+                $memberHasEventRegistration = is_array($memberRegistrationList) && !empty($memberRegistrationList);
+            } else {
+                $_SESSION['url_back'] = 'index.php?Page=DetailEvent&id=' . rawurlencode((string) $id_event);
+            }
             $strtotime1=strtotime($tanggal_mulai);
             $strtotime2=strtotime($tanggal_selesai);
             $strtotime3=strtotime($mulai_pendaftaran);
@@ -96,13 +74,12 @@
             <div class="container">
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="box_custome">
-                            <div class="box_custome_header">
-                                <h4>
-                                    <?php echo "$nama_event"; ?>
-                                </h4>
-                            </div>
-                            <div class="box_custome_content">
+                        <div class="home-about-card h-auto overflow-visible mb-4">
+                                <div class="row mb-3">
+                                    <div class="col-12">
+                                        <h3 class="mb-0"><?php echo htmlspecialchars((string) $nama_event, ENT_QUOTES, 'UTF-8'); ?></h3>
+                                    </div>
+                                </div>
                                 <div class="row mb-4">
                                     <div class="col-md-4 mb-3">
                                         <!-- Menampilkan Poster -->
@@ -111,7 +88,7 @@
                                                 <?php
                                                     echo '
                                                         <a class="glightbox" href="'.$poster.'">
-                                                            <img src="'.$base64_image.'" alt="" class="img-fluid" width="100%">
+                                                            <img src="'.$base64_image.'" alt="Poster '.$nama_event.'" class="img-fluid rounded-3" width="100%">
                                                         </a>
                                                     ';
                                                 ?>
@@ -125,7 +102,7 @@
                                                         echo '
                                                             <div class="col-3 mb-3">
                                                                 <a class="glightbox" href="'.$poster_event_url.'">
-                                                                    <img src="'.$poster_event_url.'"  width="100%">
+                                                                    <img src="'.$poster_event_url.'" class="img-fluid rounded-2" width="100%" alt="Poster tambahan event">
                                                                 </a>
                                                             </div>
                                                         ';
@@ -137,41 +114,34 @@
                                     <div class="col-md-8 mb-3">
                                         <div class="row mb-3">
                                             <div class="col-md-12">
-                                                <small>Keterangan/Deskripsi</small>
+                                                <span class="text-secondary fw-semibold">Keterangan/Deskripsi</span>
                                             </div>
                                             <div class="col-md-12">
-                                                <small>
-                                                    <code class="text text-grayish"><?php echo "$keterangan"; ?></code>
-                                                </small>
+                                                <p class="mb-0 text-dark"><?php echo "$keterangan"; ?></p>
                                             </div>
                                         </div>
                                         <div class="row mb-3">
                                             <div class="col-md-12">
-                                                <small>Pelaksanaan</small>
+                                                <span class="text-secondary fw-semibold">Pelaksanaan</span>
                                             </div>
                                             <div class="col-md-12">
-                                                <small>
-                                                    <code class="text-grayish"><?php echo "$tanggal_mulai_format"; ?></code>
-                                                </small>
+                                                <span class="text-dark"><?php echo "$tanggal_mulai_format"; ?></span>
                                             </div>
                                         </div>
                                         <div class="row mb-3">
                                             <div class="col-md-12">
-                                                <small>Pendaftaran</small>
+                                                <span class="text-secondary fw-semibold">Pendaftaran</span>
                                             </div>
                                             <div class="col-md-12">
-                                                <small>
-                                                    <code class="text-grayish"><?php echo "$mulai_pendaftaran_format - $selesai_pendaftaran_format"; ?></code>
-                                                </small>
+                                                <span class="text-dark"><?php echo "$mulai_pendaftaran_format - $selesai_pendaftaran_format"; ?></span>
                                             </div>
                                         </div>
                                         <div class="row mb-3">
                                             <div class="col-md-12">
-                                                <small>Kategori Event</small>
+                                                <span class="text-secondary fw-semibold">Kategori Event</span>
                                             </div>
                                             <div class="col-md-12">
-                                                <small class="credit">
-                                                    <code class="text-grayish">
+                                                <div class="credit text-dark">
                                                         <ol>
                                                             <?php
                                                                 foreach($kategori as $list_kategori){
@@ -186,54 +156,44 @@
                                                                     echo '<li class="mb-3">';
                                                                     echo '  '.$nama_kategori.'<br>';
                                                                     echo '  <small>'.$deskripsi.'</small><br>';
-                                                                    echo '  <small>Baiaya Pendafataran : <span class="text-info">'.$BiayaPendaftaran.'</span></small><br>';
+                                                                    echo '  <small>Biaya pendaftaran: <span class="text-info">'.$BiayaPendaftaran.'</span></small><br>';
                                                                     echo '';
                                                                     echo '</li>';
                                                                 }
                                                             ?>
                                                         </ol>
-                                                    </code>
-                                                </small>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <?php
-                                            //Apabila Belum Login
-                                            if(empty($_SESSION['id_member_login'])){
-                                                echo '<div class="alert alert-danger border-1 alert-dismissible fade show" role="alert">';
-                                                echo '  <small class="credit">';
-                                                echo '      Untuk dapat mengikuti event ini, anda harus';
-                                                echo '      <a href="index.php?Page=Login">Login/Daftar</a> ';
-                                                echo '      terlebih dulu.';
-                                                echo '  </small>';
-                                                echo '</div>';
-                                                //Buatkan Session url_back untuk kembali ke halaman ini
-                                                $_SESSION['url_back']="index.php?Page=DetailEvent&id=$id_event";
-                                            }else{
-                                                //Cek Apakah Member Sudah mendaftar Untuk Event Ini
-                                                $id_member_login=$_SESSION['id_member_login'];
-                                                $email=$_SESSION['email'];
-                                                echo '  
-                                                    <a href="index.php?Page=DetailPendaftaranEvent&id='.$id_event.'" class="button_pendaftaran">
-                                                        <i class="bi bi-info-circle"></i> Detail Pendaftaran
-                                                    </a>
-                                                ';
-                                            }
-                                        ?>
+                                <div class="row mt-4">
+                                    <div class="col-md-12 d-flex flex-wrap gap-2">
+                                        <?php if (!$memberCanRegisterForEvent) { ?>
+                                            <div class="home-empty-state" role="status">
+                                                <p class="mb-3">Login terlebih dahulu untuk mendaftar event ini.</p>
+                                                <a href="index.php?Page=Login" class="btn btn-primary btn-sm">
+                                                    <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Login/Daftar
+                                                </a>
+                                            </div>
+                                        <?php } elseif ($memberHasEventRegistration) { ?>
+                                            <a href="index.php?Page=DetailPendaftaranEvent&amp;id=<?php echo rawurlencode((string) $id_event); ?>" class="btn btn-primary btn-sm">
+                                                <i class="bi bi-info-circle" aria-hidden="true"></i> Detail Pendaftaran
+                                            </a>
+                                        <?php } else { ?>
+                                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#ModalPendaftaranEvent">
+                                                <i class="bi bi-person-plus" aria-hidden="true"></i> Daftar Event
+                                            </button>
+                                        <?php } ?>
                                     </div>
                                 </div>
-                            </div>
                         </div>
-                        <div class="box_custome">
-                            <div class="box_custome_header">
-                                <h4>
-                                    <i class="bi bi-map"></i> Map & Elevation
-                                </h4>
-                            </div>
-                            <div class="box_custome_content" id="ShowRuteEvent">
+                        <div class="home-about-card h-auto overflow-visible mb-4" id="ShowRuteEvent">
+                                <div class="row mb-3">
+                                    <div class="col-12">
+                                        <h3 class="mb-0"><i class="bi bi-map" aria-hidden="true"></i> Map &amp; Elevation</h3>
+                                    </div>
+                                </div>
                                 <?php
                                     $no_rute=1;
                                     foreach($kategori as $list_kategori){
@@ -274,7 +234,7 @@
                                             echo '
                                                 <div class="row mb-3">
                                                     <div class="col-12">
-                                                        <h2>'.$no_rute.'. '.$nama_kategori.'</h2>
+                                                        <h2 class="text-dark">'.$no_rute.'. '.$nama_kategori.'</h2>
                                                     </div>
                                                 </div>
                                             ';
@@ -381,24 +341,20 @@
 
                                 </script>
                                 <?php } $no_rute++;} ?>
-                            </div>
                         </div>
-                        <div class="box_custome">
-                            <div class="box_custome_header">
-                                <h4>
-                                    <i class="bi bi-person"></i> Peserta Event
-                                </h4>
-                            </div>
-                            <div class="box_custome_content">
-                                <div class="row mb-4">
-                                    <div class="col-md-8"></div>
-                                    <div class="col-md-4">
+                        <div class="home-about-card h-auto overflow-visible mb-4">
+                                <div class="row mb-3 align-items-end">
+                                    <div class="col-12 col-md mb-3 mb-md-0">
+                                        <h3 class="mb-1"><i class="bi bi-people" aria-hidden="true"></i> Peserta Event</h3>
+                                        <p class="mb-0 text-secondary">Daftar peserta yang telah mendaftar pada event ini.</p>
+                                    </div>
+                                    <div class="col-12 col-md-6 col-lg-5">
                                         <form action="javascript:void(0);" id="FormPencarianPeserta">
                                             <input type="hidden" id="curent_page" value="1">
                                             <input type="hidden" id="put_id_event" value="<?php echo "$id_event"; ?>">
                                             <div class="input-group">
-                                                <input type="text" name="keyword" id="keyword_peserta" class="form-control" placeholder="Cari">
-                                                <button typpe="submit" class="btn btn-md btn-dark">
+                                                <input type="search" name="keyword" id="keyword_peserta" class="form-control" placeholder="Cari peserta" aria-label="Cari peserta" autocomplete="off">
+                                                <button type="submit" class="btn btn-primary" aria-label="Cari">
                                                     <i class="bi bi-search"></i>
                                                 </button>
                                             </div>
@@ -407,8 +363,8 @@
                                 </div>
                                 <div class="row mb-3">
                                     <div class="col-md-12">
-                                        <div class="table table-responsive">
-                                            <table class="table table-hover">
+                                        <div class="table-responsive rounded-3 overflow-hidden">
+                                            <table class="table table-hover table-light table-bordered align-middle mb-0">
                                                 <thead>
                                                     <tr>
                                                         <th class="text-left"><b>ID</b></th>
@@ -425,34 +381,34 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row">
+                                <div class="row mt-3">
                                     <div class="col-md-12 text-center">
-                                        <div class="btn-group">
-                                            <button type="button" class="btn btn-md btn-primary" id="PrevButton">
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="Navigasi halaman peserta">
+                                            <button type="button" class="btn btn-primary" id="PrevButton" aria-label="Halaman sebelumnya">
                                                 <i class="bi bi-chevron-left"></i>
                                             </button>
-                                            <button type="button" disabled class="btn btn-md btn-outline-primary" id="PageButton">
+                                            <button type="button" disabled class="btn btn-light" id="PageButton" aria-label="Halaman saat ini">
                                                 0/100
                                             </button>
-                                            <button type="button" class="btn btn-md btn-primary" id="NextButton">
+                                            <button type="button" class="btn btn-primary" id="NextButton" aria-label="Halaman berikutnya">
                                                 <i class="bi bi-chevron-right"></i>
                                             </button>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="modal fade" id="ModalPendaftaranEvent" tabindex="-1">
+            <?php if ($memberCanRegisterForEvent && !$memberHasEventRegistration) { ?>
+            <div class="modal fade" id="ModalPendaftaranEvent" tabindex="-1" aria-labelledby="ModalPendaftaranEventTitle" aria-hidden="true">
                 <div class="modal-dialog modal-md">
                     <div class="modal-content">
                         <form action="javascript:void(0);" id="ProsesPendaftaranEvent">
-                            <input type="hidden" name="id_event" value="<?php echo $id_event; ?>">
+                            <input type="hidden" name="id_event" value="<?php echo htmlspecialchars((string) $id_event, ENT_QUOTES, 'UTF-8'); ?>">
                             <div class="modal-header border-0">
-                                <h5 class="modal-title text-dark"><i class="bi bi-pencil"></i> Pendaftaran Event</h5>
+                                <h5 class="modal-title text-dark" id="ModalPendaftaranEventTitle"><i class="bi bi-pencil"></i> Pendaftaran Event</h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
@@ -465,7 +421,7 @@
                                                     <i class="bi bi-envelope"></i>
                                                 </small>
                                             </span>
-                                            <input type="email" class="form-control" readonly name="email" id="email" value="<?php echo $_SESSION['email']; ?>">
+                                            <input type="email" class="form-control" readonly name="email" id="email" value="<?php echo htmlspecialchars((string) $_SESSION['email'], ENT_QUOTES, 'UTF-8'); ?>">
                                         </div>
                                     </div>
                                 </div>
@@ -483,7 +439,7 @@
                                                 }
                                                 //Format Rupiah
                                                 $BiayaPendaftaran="Rp " . number_format($biaya_pendaftaran, 0, ',', '.');
-                                                echo '<div class="form-check mb-3">';
+                                                echo '<div class="form-check mb-3 p-3 border rounded-3">';
                                                 echo '  <input class="form-check-input" type="radio" name="id_event_kategori" id="id_event_kategori'.$id_event_kategori.'" value="'.$id_event_kategori.'">';
                                                 echo '  <label class="form-check-label" for="id_event_kategori'.$id_event_kategori.'">';
                                                 echo '      <small>'.$nama_kategori.' ('.$BiayaPendaftaran.')</small><br>';
@@ -509,6 +465,7 @@
                     </div>
                 </div>
             </div>
+            <?php } ?>
 <?php
         }
     }

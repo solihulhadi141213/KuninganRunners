@@ -218,7 +218,7 @@
                                     }
                                 }
                             }
-                            curl_close($curl);
+                            
                         }
                     }
                 }

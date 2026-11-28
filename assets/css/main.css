@@ -2754,7 +2754,9 @@ section,
 }
 
 .home-layout .header,
-.home-layout.scrolled .header {
+.home-layout.scrolled .header,
+.home-header,
+.scrolled .home-header {
   --background-color: #102542;
   --nav-hover-color: #fff;
   padding: 14px 0;
@@ -2762,14 +2764,17 @@ section,
   box-shadow: 0 3px 6px rgba(16, 37, 66, .4);
 }
 
-.home-layout .home-brand-logo {
+.home-layout .home-brand-logo,
+.home-header .home-brand-logo {
   width: 132px;
   max-height: 54px;
   object-fit: contain;
 }
 
 .home-layout .navmenu a,
-.home-layout .navmenu a:focus {
+.home-layout .navmenu a:focus,
+.home-header .navmenu a,
+.home-header .navmenu a:focus {
   color: #fff;
   font-family: "Archivo", system-ui, sans-serif;
   font-size: 16px;
@@ -2777,7 +2782,10 @@ section,
 
 .home-layout .navmenu a:hover,
 .home-layout .navmenu .active,
-.home-layout .navmenu .active:focus {
+.home-layout .navmenu .active:focus,
+.home-header .navmenu a:hover,
+.home-header .navmenu .active,
+.home-header .navmenu .active:focus {
   color: #102542;
   background-color: #fff;
   text-decoration: none;
@@ -2880,6 +2888,84 @@ section,
   font-weight: 700;
 }
 
+/* Detail pendaftaran memberi ruang dari header dan memakai panel terang agar informasinya mudah dibaca. */
+.home-page .event-registration-page {
+  padding: 148px 0 72px;
+}
+
+.event-registration-card {
+  width: 100%;
+  padding: clamp(20px, 3vw, 30px);
+  overflow: hidden;
+  border: 1px solid rgba(16, 37, 66, .08);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(16, 37, 66, .12);
+  color: #102542;
+}
+
+.event-registration-card > .row {
+  margin-right: 0;
+  margin-left: 0;
+}
+
+.event-registration-card h3 {
+  margin: 0 0 16px;
+  color: #102542;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.event-registration-info-row {
+  align-items: start;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e7edf6;
+  color: #102542;
+  line-height: 1.55;
+}
+
+.event-registration-info-row > div:first-child {
+  color: #53657e;
+  font-weight: 600;
+}
+
+.event-registration-info-row > div:last-child {
+  overflow-wrap: anywhere;
+}
+
+.event-registration-info-row small {
+  color: inherit;
+  font-size: 14px;
+}
+
+.event-registration-person {
+  color: #102542;
+}
+
+.event-registration-person > div:first-child {
+  color: #102542;
+  font-size: 16px;
+}
+
+.event-registration-card .alert {
+  color: #102542;
+}
+
+.event-registration-back-row {
+  margin-bottom: 22px;
+}
+
+.home-more-link.event-registration-back-link {
+  min-width: 0;
+  min-height: 0;
+  gap: 6px;
+  padding: 7px 13px;
+  border-width: 1px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
 /* Slider menjaga lebar slide hanya ditentukan Swiper, tanpa lebar kolom berulang. */
 .home-event-swiper,
 .home-product-swiper,
@@ -2916,6 +3002,12 @@ section,
   line-height: 1;
 }
 
+.home-event-swiper .swiper-pagination,
+.home-product-swiper .swiper-pagination,
+.home-gallery-swiper .swiper-pagination {
+  margin-top: 16px;
+}
+
 .home-event-swiper .swiper-pagination-bullet-active,
 .home-product-swiper .swiper-pagination-bullet-active,
 .home-gallery-swiper .swiper-pagination-bullet-active,
@@ -2936,7 +3028,7 @@ section,
   overflow: hidden;
   padding: 14px;
   border-radius: 30px;
-  background: #d9d9d9;
+  background: #fff;
   box-shadow: 0 12px 14px rgba(16, 37, 66, .25);
   color: var(--home-ink);
   text-decoration: none;
@@ -2947,6 +3039,19 @@ section,
   color: var(--home-ink);
   transform: translateY(-4px);
   box-shadow: 0 16px 20px rgba(16, 37, 66, .27);
+}
+
+.home-event-swiper .home-content-card,
+.home-product-swiper .home-content-card,
+.home-gallery-swiper .home-content-card {
+  box-shadow: 0 5px 8px rgba(16, 37, 66, .12);
+}
+
+.home-event-swiper .home-content-card:hover,
+.home-product-swiper .home-content-card:hover,
+.home-gallery-swiper .home-content-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 12px rgba(16, 37, 66, .16);
 }
 
 .home-event-card {
@@ -2963,7 +3068,7 @@ section,
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 20px;
-  background: #d9d9d9;
+  background: #fff;
 }
 
 .home-event-poster {
@@ -3405,67 +3510,94 @@ section,
   outline-offset: 3px;
 }
 
-/* Navigasi cepat dan footer mengikuti warna navy pada desain. */
+/* Navigasi cepat melayang di atas konten tanpa menutupi bagian akhir halaman. */
 .home-quick-nav {
+  --home-blue: #4579e9;
   position: fixed;
   z-index: 1030;
   left: 50%;
   bottom: 24px;
-  width: calc(100% - 24px);
+  width: 94vw;
   max-width: 1296px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  justify-content: space-around;
+  justify-content: space-between;
   transform: translateX(-50%);
   margin: 0;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 40px;
+  gap: 4px;
+  padding: 12px 18px;
+  border-radius: 999px;
   background: #fff;
-  box-shadow: 0 4px 8px rgba(16, 37, 66, .2);
+  box-shadow: 0 2px 8px rgba(16, 37, 66, .08);
 }
 
 .home-quick-nav a {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #fff;
+  min-width: 0;
+  height: 66px;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 18px;
+  background: transparent;
   box-shadow: none;
   color: #111;
-  font-size: 23px;
   text-decoration: none;
-  transition: transform 180ms ease, color 180ms ease;
+  transition: transform 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.home-quick-nav a i {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.home-quick-nav a span {
+  font-size: 12px;
+  line-height: 1.15;
 }
 
 .home-quick-nav a:hover,
 .home-quick-nav a.active {
   color: var(--home-blue);
-  transform: translateY(-2px);
+}
+
+.home-quick-nav a:hover {
+  transform: translateY(-1px);
 }
 
 .home-quick-nav a.active {
-  box-shadow: 0 3px 8px rgba(16, 37, 66, .28);
+  background: #fff;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, .24);
+  color: #111;
 }
 
-.home-layout #footer_section {
+.home-quick-nav a.active:hover {
+  transform: translateY(-1px);
+}
+
+#footer_section {
   margin-top: 0 !important;
   padding: 24px 16px;
+  border-top: 3px solid #fff;
   border-radius: 0 0 18px 18px;
-  color: #fff;
-  background: #102542;
+  color: #102542;
+  background: #d7e7ff;
 }
 
-.home-layout #footer {
+#footer {
   margin-top: auto;
+  margin-bottom: 112px;
   padding: 0;
+  color: #102542;
+  background: #d7e7ff;
 }
 
-.home-layout #footer_section a,
-.home-layout .footer a {
-  color: #fff;
+#footer_section a,
+#footer a {
+  color: #102542;
 }
 
 /* Atur jumlah kolom pada breakpoint yang sama dengan grid Bootstrap. */
@@ -3477,12 +3609,17 @@ section,
 }
 
 @media (max-width: 767px) {
-  .home-layout .home-brand-logo {
+  .home-layout .home-brand-logo,
+  .home-header .home-brand-logo {
     width: 108px;
   }
 
   .home-page .section {
     padding: 34px 0;
+  }
+
+  .home-page .event-registration-page {
+    padding: 126px 0 48px;
   }
 
   .home-page .home-hero {
@@ -3516,25 +3653,33 @@ section,
 
   .home-quick-nav {
     bottom: 16px;
-    gap: 4px;
+    gap: 2px;
     padding: 8px 10px;
   }
 
   .home-quick-nav a {
-    width: 42px;
-    height: 42px;
-    font-size: 20px;
+    height: 58px;
+  }
+
+  .home-quick-nav a i {
+    font-size: 26px;
+  }
+
+  .home-quick-nav a span {
+    font-size: 10px;
   }
 
   .home-more-link {
     min-width: 190px;
   }
 
-  .home-layout .header .navmenu ul {
+  .home-layout .header .navmenu ul,
+  .home-header .navmenu ul {
     background: #102542;
   }
 
-  .home-layout .header .mobile-nav-toggle {
+  .home-layout .header .mobile-nav-toggle,
+  .home-header .mobile-nav-toggle {
     color: #fff;
   }
 }
@@ -3578,6 +3723,19 @@ section,
   color: orange; /* Teks oranye saat di-hover */
 }
 
+/* Bootstrap button styling to match accent color */
+.btn-primary {
+  background-color: var(--accent-color) !important;
+  border-color: var(--accent-color) !important;
+}
+.btn-primary:hover {
+  background-color: color-mix(in srgb, var(--accent-color) 90%, white 10%) !important;
+  border-color: color-mix(in srgb, var(--accent-color) 80%, white 20%) !important;
+}
+.btn-primary:focus {
+  box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--accent-color) 70%, transparent 30%) !important;
+}
+
 .button_back_to_login {
   display: block; /* Lebar penuh */
   width: 100%; /* Sesuaikan lebar dengan kontainer */
@@ -3607,6 +3765,16 @@ section,
   color: var(--login-ink);
   background: var(--login-page);
   font-family: "Archivo", system-ui, sans-serif;
+}
+
+.home-page .login-page {
+  padding: 150px 0 72px;
+}
+
+@media (max-width: 767px) {
+  .home-page .login-page {
+    padding: 128px 0 48px;
+  }
 }
 
 .login-heading {
@@ -4035,4 +4203,204 @@ footer {
 }
 article.bg_utama {
   background: #082a5a ;
+}
+
+/* Halaman profil menggunakan komponen kartu dan tombol dari beranda. */
+.profile-page .profile-intro {
+  margin: 12px 0 0;
+  color: #4a5c74;
+  font-size: 16px;
+}
+
+.profile-page .box_custome {
+  margin: 12px auto 24px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(16, 37, 66, .16);
+}
+
+.profile-page .box_custome_header {
+  border-radius: 0;
+  background: #fff;
+  color: var(--home-ink);
+}
+
+.profile-page .box_custome_header h4 {
+  margin: 0;
+  color: var(--home-ink);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.profile-page .box_custome_content,
+.profile-page .box_custome_footer {
+  color: var(--home-ink);
+}
+
+.profile-page .box_custome_content code {
+  color: var(--home-ink) !important;
+  font-family: var(--default-font);
+  font-size: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.profile-page .box_custome_content .row.mb-3 {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e7edf6;
+}
+
+.profile-page .box_custome img[width="200px"] {
+  width: min(200px, 100%);
+  aspect-ratio: 1;
+  border: 4px solid #e9f0fb;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-page .button_more {
+  border-color: var(--home-blue);
+  border-radius: 20px;
+  color: var(--home-blue);
+}
+
+.profile-page .button_more:hover {
+  background: var(--home-blue);
+  color: #fff;
+}
+
+.profile-page .services-list a {
+  border-radius: 14px;
+  color: var(--home-ink);
+}
+
+.profile-page .services-list a:hover {
+  background: #e9f0fb;
+  color: var(--home-blue);
+}
+
+.profile-home-link {
+  padding: 8px 0 12px;
+  text-align: center;
+}
+
+.profile-home-link .home-more-link {
+  min-width: 0;
+  min-height: 48px;
+  font-size: 16px;
+}
+
+/* Album dan foto galeri menggunakan kartu dan tombol dari halaman beranda. */
+.gallery-page .gallery-intro {
+  margin: 12px 0 0;
+  color: #4a5c74;
+  font-size: 16px;
+}
+
+.gallery-page-action {
+  margin: 0 0 28px;
+  text-align: center;
+}
+
+.gallery-page-action .home-more-link {
+  min-width: 0;
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.gallery-page #MenampilkanListAlbum .isotope-container {
+  align-items: stretch;
+}
+
+.gallery-page #MenampilkanListAlbum .portfolio-item article.bg_utama {
+  height: 100%;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(16, 37, 66, .16);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.gallery-page #MenampilkanListAlbum .portfolio-item article.bg_utama:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 22px rgba(16, 37, 66, .2);
+}
+
+.gallery-page #MenampilkanListAlbum .portfolio-item article.bg_utama > a {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  color: var(--home-ink);
+  text-decoration: none;
+}
+
+.gallery-page #MenampilkanListAlbum .post-img img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.gallery-page #MenampilkanListAlbum .post-category {
+  margin: 14px 16px 4px;
+  color: var(--home-ink);
+}
+
+.gallery-page #MenampilkanListAlbum .mobile-text {
+  display: block;
+  margin: 0 16px 16px;
+  color: #4a5c74 !important;
+}
+
+.gallery-page .gallery-photo-grid {
+  padding-bottom: 12px;
+}
+
+.gallery-photo-card {
+  height: 100%;
+  padding: 0;
+}
+
+.gallery-photo-link {
+  display: block;
+  overflow: hidden;
+}
+
+.gallery-photo-link img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 220ms ease;
+}
+
+.gallery-photo-link:hover img {
+  transform: scale(1.04);
+}
+
+.gallery-photo-caption {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px 16px;
+  color: var(--home-ink);
+}
+
+.gallery-photo-caption strong {
+  overflow-wrap: anywhere;
+}
+
+.gallery-photo-caption span {
+  color: #4a5c74;
+  font-size: 13px;
+}
+
+.gallery-empty-state {
+  margin: 0 auto 24px;
+  padding: 22px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--home-ink);
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(16, 37, 66, .12);
 }

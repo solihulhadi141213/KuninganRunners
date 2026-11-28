@@ -1,294 +1,209 @@
-<div class="sub-page-title dark-background">
-    <!-- Interval Background -->
-</div>
-<section id="service-details" class="service-details section">
-    <div class="container mb-3">
-        <div class="row">
-            <div class="col-md-12 text-center mb-3">
-                <h4>
-                    <i class="bi bi-box"></i> Detail Merchandise
-                </h4>
-                <small>
-                    Menampilkan Rincian Merchandise Dan Form Pemesanan
-                </small>
-            </div>
-        </div>
-        <div class="row mb-3">
-            <div class="col-md-12 mb-3">
-
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="col-md-12 text-center">
-                <a href="index.php" class="btn btn-sm btn-outline-dark m-2">
-                    <i class="bi bi-chevron-left"></i> Kembali Ke Beranda
-                </a>
-                <a href="index.php?Page=Merch" class="btn btn-sm btn-outline-dark m-2">
-                    <i class="bi bi-list-nested"></i> List Merchandise
-                </a>
-            </div>
-        </div>
-    </div>
-    <?php
-        //Apabila ID Tidak Ada
-        if(empty($_GET['id'])){
-            echo '  <div class="container">';
-            echo '      <div class="row gy-5">';
-            echo '          <div class="col-md-4"></div>';
-            echo '              <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">';
-            echo '                  <div class="service-box">';
-            echo '                      <div class="alert alert-danger alert-dismissible fade show" role="alert">';
-            echo '                          <small>';
-            echo '                              ID Event Tidak Boleh Kosong!';
-            echo '                          </small>';
-            echo '                      </div>';
-            echo '                  </div>';
-            echo '              </div>';
-            echo '          <div class="col-md-4"></div>';
-            echo '      </div>';
-            echo '  </div>';
-        }else{
-            //Buat Variabel
-            $id_barang=$_GET['id'];
-            $id_barang=validateAndSanitizeInput($id_barang);
-            $GetDetailBarang=DetailBarang($url_server,$xtoken,$id_barang);
-            $response=json_decode($GetDetailBarang,true);
-            //Apabila Terjadi Kesalahan Pada Saat Memperpanjang Session
-            if($response['response']['code']!==200){
-                echo '  <div class="container">';
-                echo '      <div class="row gy-5">';
-                echo '          <div class="col-md-4"></div>';
-                echo '              <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">';
-                echo '                  <div class="service-box">';
-                echo '                      <div class="alert alert-danger alert-dismissible fade show" role="alert">';
-                echo '                          <small>';
-                echo '                              '.$response['response']['message'].'';
-                echo '                          </small>';
-                echo '                      </div>';
-                echo '                  </div>';
-                echo '              </div>';
-                echo '          <div class="col-md-4"></div>';
-                echo '      </div>';
-                echo '  </div>';
-            }else{
-                $metadata=$response['metadata'];
-                $nama_barang=$metadata['nama_barang'];
-                $kategori=$metadata['kategori'];
-                $deskripsi=$metadata['deskripsi'];
-                $satuan=$metadata['satuan'];
-                $harga=$metadata['harga'];
-                $stok=$metadata['stok'];
-                $dimensi=$metadata['dimensi'];
-                $datetime=$metadata['datetime'];
-                $updatetime=$metadata['updatetime'];
-                $varian=$metadata['varian'];
-                $marketplace=$metadata['marketplace'];
-                $image=$metadata['image'];
-                //Format Harga
-                $harga_format='Rp ' . number_format($harga, 2, ',', '.');
-                //Format tanggal
-                $strtotime=strtotime($datetime);
-                $DatetimePost=date('d/m/Y',$strtotime);
-    ?>
-        <div class="container">
-            <div class="row">
-                <div class="col-md-4">
-                    <div class="box_custome">
-                        <div class="box_custome_content">
-                            <img src="<?php echo $image; ?>" alt="" class="box_image" width="100%">
-                        </div>
-                    </div>
-                    <?php
-                        //Apabila Belum Login
-                        if(empty($_SESSION['id_member_login'])){
-                            //Buat Session Untuk Kembali Ke Halaman Ini Saat User Selesai Login
-                            $_SESSION['url_back']="index.php?Page=DetailMerch&id=$id_barang";
-                            //Buat Peringatan Untuk Login
-                            echo '<div class="alert alert-danger border-1 alert-dismissible fade show" role="alert">';
-                            echo '  <small class="credit">';
-                            echo '      Untuk melakukan pemesanan untuk produk Merchandise ini, anda harus';
-                            echo '      <a href="index.php?Page=Login">Login/Daftar</a> ';
-                            echo '      terlebih dulu.';
-                            echo '  </small>';
-                            echo '</div>';
-                        }else{
-                            echo '  <a href="javascript:void(0);" class="button_pendaftaran" data-bs-toggle="modal" data-bs-target="#ModalTambahKeranjang">';
-                            echo '      <i class="bi bi-cart-plus"></i> Tambah Ke Keranjang';
-                            echo '  </a>';
-                            //Cek Apakah Item Barang Ada Di Keranjang
-                            $id_member_login=$_SESSION['id_member_login'];
-                            $email=$_SESSION['email'];
-                            $cek_keranjang=CekBarangDiKeranjang($url_server,$xtoken,$email,$id_member_login,$id_barang);
-                            $cek_keranjang_arry=json_decode($cek_keranjang,true);
-                            if($cek_keranjang_arry['response']['code']==200){
-                                $jumlah_item_keranjang=$cek_keranjang_arry['metadata']['keranjang'];
-                                if(!empty($jumlah_item_keranjang)){
-                                    echo '  <a href="index.php?Page=Keranjang" class="button_keranjang mt-3">';
-                                    echo '      <i class="bi bi-bag-check"></i> Cek Keranjang ('.$jumlah_item_keranjang.')';
-                                    echo '  </a>';
-                                }
-                            }
-                        }
-                    ?>
-                </div>
-                <div class="col-md-8">
-                    <div class="box_custome">
-                        <div class="box_custome_content">
-                            <div class="row mb-3">
-                                <div class="col-md-12">
-                                    <h4 class="text text-decoration-underline">
-                                        <?php echo "$nama_barang"; ?>
-                                    </h4>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-md-12">
-                                    <small>
-                                        <?php echo "$deskripsi"; ?>
-                                    </small>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-md-4">
-                                    <small>Kategori</small>
-                                </div>
-                                <div class="col-md-8">
-                                    <small>
-                                        <code class="text-grayish"><?php echo "$kategori"; ?></code>
-                                    </small>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-md-4">
-                                    <small>Harga</small>
-                                </div>
-                                <div class="col-md-8">
-                                    <small>
-                                        <code class="text-grayish"><?php echo "$harga_format"; ?></code>
-                                    </small>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-md-4">
-                                    <small>Stok/Satuan</small>
-                                </div>
-                                <div class="col-md-8">
-                                    <small>
-                                        <code class="text-grayish"><?php echo "$stok $satuan"; ?></code>
-                                    </small>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-md-4">
-                                    <small>Datetime Post</small>
-                                </div>
-                                <div class="col-md-8">
-                                    <small>
-                                        <code class="text-grayish"><?php echo "$DatetimePost"; ?></code>
-                                    </small>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-md-4">
-                                    <small>Dimensi</small>
-                                </div>
-                                <div class="col-md-8">
-                                    <small>
-                                        <code class="text-grayish">
-                                            <?php 
-                                                echo '<ol>';
-                                                echo '  <li>';
-                                                echo '      Berat : '.$dimensi['berat'].' Kg';
-                                                echo '  </li>';
-                                                echo '  <li>';
-                                                echo '      Lebar : '.$dimensi['lebar'].' cm';
-                                                echo '  </li>';
-                                                echo '  <li>';
-                                                echo '      Panjang : '.$dimensi['panjang'].' cm';
-                                                echo '  </li>';
-                                                echo '  <li>';
-                                                echo '      Tinggi : '.$dimensi['tinggi'].' cm';
-                                                echo '  </li>';
-                                                echo '</ol>';
-                                            ?>
-                                        </code>
-                                    </small>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-md-4">
-                                    <small>Varian Produk</small>
-                                </div>
-                                <div class="col-md-8">
-                                    <?php
-                                        $JumlahVarian=count($varian);
-                                        if(!empty($JumlahVarian)){
-                                            foreach($varian as $varian_list){
-                                                $id_varian=$varian_list['id_varian'];
-                                                $foto_varian=$varian_list['foto_varian'];
-                                                $nama_varian=$varian_list['nama_varian'];
-                                                $stok_varian=$varian_list['stok_varian'];
-                                                $harga_varian=$varian_list['harga_varian'];
-                                                $keterangan_varian=$varian_list['keterangan_varian'];
-                                                //Format Harga Varian
-                                                $harga_varian_format='Rp ' . number_format($harga_varian, 2, ',', '.');
-                                                echo '<div class="row mb-4">';
-                                                echo '  <div class="col col-md-3">';
-                                                echo '      <img src="'.$foto_varian.'" width="100%">';
-                                                echo '  </div>';
-                                                echo '  <div class="col col-md-9">';
-                                                echo '      <small>'.$nama_varian.'</small><br>';
-                                                echo '      <small><code class="text-grayish">Stok :'.$stok_varian.' '.$satuan.'</code></small><br>';
-                                                echo '      <small><code class="text-grayish">Harga : '.$harga_varian_format.'</code></small><br>';
-                                                echo '  </div>';
-                                                echo '</div>';
-                                            }
-                                        }else{
-                                            echo '<small>';
-                                            echo '  <code>';
-                                            echo '      Tidak Ada Varian Untuk Merchandise Ini';
-                                            echo '  </code>';
-                                            echo '</small>';
-                                        }
-                                    ?>
-                                </div>
-                            </div>
-                            <?php
-                                if(!empty($marketplace)){
-                                    if(!empty(count($marketplace))){
-                                        echo '<div class="row mb-3">';
-                                        echo '  <div class="col-md-4">';
-                                        echo '      <small>Link/URL Marketplace</small>';
-                                        echo '  </div>';
-                                        echo '  <div class="col-md-8">';
-                                        echo '      <small>';
-                                        echo '          <code class="text-grayish">';
-                                        echo '              <ol>';
-                                                                foreach($marketplace as $marketplace_list){
-                                                                    $nama_marketplace=$marketplace_list['nama_marketplace'];
-                                                                    $url_marketplace=$marketplace_list['url_marketplace'];
-                                                                    echo '<li>';
-                                                                    echo '  '.$nama_marketplace.'';
-                                                                    echo '  <a href="'.$url_marketplace.'" target="_blank">[Lihat Disini]</a>';
-                                                                    echo '</li>';
-                                                                }
-                                        echo '              </ol>';
-                                        echo '          </code>';
-                                        echo '      </small>';
-                                        echo '  </div>';
-                                        echo '</div>';
-                                    }
-                                }
-                            ?>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    <?php
-            }
+<?php
+    $id_barang = '';
+    $varian = [];
+    $JumlahVarian = 0;
+    $memberCanOrder = !empty($_SESSION['id_member_login'])
+        && !empty($_SESSION['login_expired'])
+        && $_SESSION['login_expired'] >= date('Y-m-d H:i:s');
+    $escapeMerchHtml = static function ($value) {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    };
+    $merchImageSource = static function ($value) {
+        $source = trim(is_scalar($value) ? (string) $value : '');
+        if ($source === '' || strpos($source, 'data:image/') === 0 || filter_var($source, FILTER_VALIDATE_URL)) {
+            return $source;
         }
-    ?>
+        return 'data:image/jpeg;base64,' . preg_replace('/\s+/', '', $source);
+    };
+?>
+<section id="merch-detail" class="home-section section login-page" aria-labelledby="merch-detail-title">
+    <div class="container">
+        <header class="home-section-heading">
+            <h2 id="merch-detail-title"><i class="bi bi-box" aria-hidden="true"></i> Detail Merchandise</h2>
+            <p>Informasi produk, varian, dan cara pemesanan.</p>
+        </header>
+        <div class="home-section-action mb-4 d-flex justify-content-center flex-wrap gap-2">
+            <a href="index.php" class="btn btn-outline-primary btn-sm"><i class="bi bi-house" aria-hidden="true"></i> Beranda</a>
+            <a href="index.php?Page=Merch" class="btn btn-outline-primary btn-sm"><i class="bi bi-grid" aria-hidden="true"></i> Daftar Merchandise</a>
+        </div>
+        <?php
+            if (empty($_GET['id'])) {
+                echo '<p class="home-empty-state text-danger" role="alert">ID merchandise tidak boleh kosong.</p>';
+            } else {
+                $id_barang = validateAndSanitizeInput($_GET['id']);
+                $detailResponseRaw = DetailBarang($url_server, $xtoken, $id_barang);
+                $detailResponse = is_string($detailResponseRaw) ? json_decode($detailResponseRaw, true) : null;
+                $detailStatus = is_array($detailResponse['response'] ?? null) ? $detailResponse['response'] : [];
+
+                if (!is_array($detailResponse) || (int) ($detailStatus['code'] ?? 0) !== 200) {
+                    $detailError = $escapeMerchHtml($detailStatus['message'] ?? 'Detail merchandise tidak dapat dimuat.');
+                    echo '<p class="home-empty-state text-danger" role="alert">'.$detailError.'</p>';
+                } else {
+                    $metadata = is_array($detailResponse['metadata'] ?? null) ? $detailResponse['metadata'] : [];
+                    $nama_barang = $escapeMerchHtml($metadata['nama_barang'] ?? 'Merchandise');
+                    $kategori = $escapeMerchHtml($metadata['kategori'] ?? 'Kategori belum tersedia');
+                    $deskripsi = $escapeMerchHtml($metadata['deskripsi'] ?? 'Belum ada deskripsi produk.');
+                    $satuan = $escapeMerchHtml($metadata['satuan'] ?? 'unit');
+                    $harga = is_numeric($metadata['harga'] ?? null) ? (float) $metadata['harga'] : 0;
+                    $stok = is_numeric($metadata['stok'] ?? null) ? (int) $metadata['stok'] : 0;
+                    $dimensi = is_array($metadata['dimensi'] ?? null) ? $metadata['dimensi'] : [];
+                    $varian = is_array($metadata['varian'] ?? null) ? $metadata['varian'] : [];
+                    $JumlahVarian = count($varian);
+                    $marketplace = is_array($metadata['marketplace'] ?? null) ? $metadata['marketplace'] : [];
+                    $image = $escapeMerchHtml($merchImageSource($metadata['image'] ?? ''));
+                    $datetimeRaw = $metadata['datetime'] ?? '';
+                    $datetimeTimestamp = is_scalar($datetimeRaw) && $datetimeRaw !== '' ? strtotime((string) $datetimeRaw) : false;
+                    $datetimeLabel = $datetimeTimestamp !== false ? date('d M Y', $datetimeTimestamp) : 'Tanggal tidak tersedia';
+                    $hargaFormat = 'Rp ' . number_format($harga, 0, ',', '.');
+
+                    $jumlah_item_keranjang = 0;
+                    if ($memberCanOrder) {
+                        $cartResponseRaw = CekBarangDiKeranjang(
+                            $url_server,
+                            $xtoken,
+                            $_SESSION['email'] ?? '',
+                            $_SESSION['id_member_login'],
+                            $id_barang
+                        );
+                        $cartResponse = is_string($cartResponseRaw) ? json_decode($cartResponseRaw, true) : null;
+                        $cartStatus = is_array($cartResponse['response'] ?? null) ? $cartResponse['response'] : [];
+                        $cartMetadata = is_array($cartResponse['metadata'] ?? null) ? $cartResponse['metadata'] : [];
+                        if ((int) ($cartStatus['code'] ?? 0) === 200) {
+                            $jumlah_item_keranjang = max(0, (int) ($cartMetadata['keranjang'] ?? 0));
+                        }
+                    } else {
+                        $_SESSION['url_back'] = 'index.php?Page=DetailMerch&id=' . rawurlencode((string) $id_barang);
+                    }
+        ?>
+            <div class="row g-4 align-items-stretch">
+                <div class="col-12 col-lg-5 d-flex">
+                    <article class="home-about-card h-auto w-100">
+                        <?php if ($image !== '') { ?>
+                            <img src="<?php echo $image; ?>" alt="<?php echo $nama_barang; ?>" class="img-fluid rounded-3 mb-4">
+                        <?php } else { ?>
+                            <div class="home-empty-state mb-4"><i class="bi bi-image fs-1" aria-hidden="true"></i><p class="mb-0">Gambar produk tidak tersedia.</p></div>
+                        <?php } ?>
+
+                        <?php if ($memberCanOrder) { ?>
+                            <button type="button" class="button_pendaftaran mb-3" data-bs-toggle="modal" data-bs-target="#ModalTambahKeranjang">
+                                <i class="bi bi-cart-plus" aria-hidden="true"></i> Tambah ke Keranjang
+                            </button>
+                            <?php if ($jumlah_item_keranjang > 0) { ?>
+                                <a href="index.php?Page=Keranjang" class="button_keranjang">
+                                    <i class="bi bi-bag-check" aria-hidden="true"></i> Lihat Keranjang (<?php echo number_format($jumlah_item_keranjang, 0, ',', '.'); ?>)
+                                </a>
+                            <?php } ?>
+                        <?php } else { ?>
+                            <div class="alert alert-info mb-3" role="status">
+                                <i class="bi bi-info-circle" aria-hidden="true"></i> Login terlebih dahulu untuk memesan produk ini.
+                            </div>
+                            <a href="index.php?Page=Login" class="btn btn-primary btn-sm align-self-start">
+                                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Login / Daftar
+                            </a>
+                        <?php } ?>
+                    </article>
+                </div>
+
+                <div class="col-12 col-lg-7 d-flex">
+                    <article class="home-about-card h-auto w-100">
+                        <h3><?php echo $nama_barang; ?></h3>
+                        <p class="text-dark mb-4"><?php echo nl2br($deskripsi); ?></p>
+
+                        <div class="d-flex justify-content-between gap-3 py-2 border-bottom">
+                            <span class="text-secondary">Kategori</span>
+                            <span class="text-dark text-end"><?php echo $kategori; ?></span>
+                        </div>
+                        <div class="d-flex justify-content-between gap-3 py-2 border-bottom">
+                            <span class="text-secondary">Harga</span>
+                            <strong class="text-primary text-end"><?php echo $escapeMerchHtml($hargaFormat); ?></strong>
+                        </div>
+                        <div class="d-flex justify-content-between gap-3 py-2 border-bottom">
+                            <span class="text-secondary">Stok</span>
+                            <span class="text-dark text-end"><?php echo number_format($stok, 0, ',', '.') . ' ' . $satuan; ?></span>
+                        </div>
+                        <div class="d-flex justify-content-between gap-3 py-2 mb-3">
+                            <span class="text-secondary">Ditambahkan</span>
+                            <span class="text-dark text-end"><?php echo $escapeMerchHtml($datetimeLabel); ?></span>
+                        </div>
+
+                        <h4 class="h5 mt-2">Dimensi</h4>
+                        <div class="row g-2 mb-3">
+                            <?php
+                                $dimensionItems = [
+                                    'Berat' => (string) ($dimensi['berat'] ?? '-') . ' kg',
+                                    'Lebar' => (string) ($dimensi['lebar'] ?? '-') . ' cm',
+                                    'Panjang' => (string) ($dimensi['panjang'] ?? '-') . ' cm',
+                                    'Tinggi' => (string) ($dimensi['tinggi'] ?? '-') . ' cm',
+                                ];
+                                foreach ($dimensionItems as $dimensionLabel => $dimensionValue) {
+                            ?>
+                                <div class="col-6">
+                                    <div class="p-2 border rounded-3 h-100">
+                                        <small class="d-block text-secondary"><?php echo $escapeMerchHtml($dimensionLabel); ?></small>
+                                        <strong class="text-dark"><?php echo $escapeMerchHtml($dimensionValue); ?></strong>
+                                    </div>
+                                </div>
+                            <?php } ?>
+                        </div>
+
+                        <h4 class="h5 mt-2">Varian Produk</h4>
+                        <?php if (!empty($varian)) { ?>
+                            <?php foreach ($varian as $variant) {
+                                if (!is_array($variant)) {
+                                    continue;
+                                }
+                                $variantPhoto = $escapeMerchHtml($merchImageSource($variant['foto_varian'] ?? ''));
+                                $variantName = $escapeMerchHtml($variant['nama_varian'] ?? 'Varian');
+                                $variantStock = max(0, (int) ($variant['stok_varian'] ?? 0));
+                                $variantPriceRaw = is_numeric($variant['harga_varian'] ?? null) ? (float) $variant['harga_varian'] : 0;
+                                $variantPrice = 'Rp ' . number_format($variantPriceRaw, 0, ',', '.');
+                                $variantDescription = $escapeMerchHtml($variant['keterangan_varian'] ?? '');
+                            ?>
+                                <div class="row g-3 align-items-center py-3 border-bottom">
+                                    <?php if ($variantPhoto !== '') { ?>
+                                        <div class="col-3 col-sm-2"><img src="<?php echo $variantPhoto; ?>" class="img-fluid rounded-2" alt="<?php echo $variantName; ?>" loading="lazy"></div>
+                                    <?php } ?>
+                                    <div class="col">
+                                        <strong class="d-block text-dark"><?php echo $variantName; ?></strong>
+                                        <span class="text-secondary">Stok <?php echo number_format($variantStock, 0, ',', '.'); ?> <?php echo $satuan; ?></span>
+                                        <span class="d-block text-dark"><?php echo $escapeMerchHtml($variantPrice); ?></span>
+                                        <?php if ($variantDescription !== '') { ?><small class="d-block text-secondary"><?php echo $variantDescription; ?></small><?php } ?>
+                                    </div>
+                                </div>
+                            <?php } ?>
+                        <?php } else { ?>
+                            <p class="text-secondary mb-3">Produk ini tidak memiliki varian.</p>
+                        <?php } ?>
+
+                        <?php if (!empty($marketplace)) { ?>
+                            <h4 class="h5 mt-4">Tersedia di Marketplace</h4>
+                            <ul class="list-unstyled mb-0">
+                                <?php foreach ($marketplace as $marketplaceItem) {
+                                    if (!is_array($marketplaceItem)) {
+                                        continue;
+                                    }
+                                    $marketplaceName = $escapeMerchHtml($marketplaceItem['nama_marketplace'] ?? 'Marketplace');
+                                    $marketplaceUrlRaw = trim((string) ($marketplaceItem['url_marketplace'] ?? ''));
+                                    $marketplaceUrl = $escapeMerchHtml($marketplaceUrlRaw);
+                                ?>
+                                    <li class="py-2 border-bottom">
+                                        <?php if (filter_var($marketplaceUrlRaw, FILTER_VALIDATE_URL)) { ?>
+                                            <a href="<?php echo $marketplaceUrl; ?>" class="link-primary" target="_blank" rel="noopener noreferrer">
+                                                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> <?php echo $marketplaceName; ?>
+                                            </a>
+                                        <?php } else { ?>
+                                            <span class="text-dark"><?php echo $marketplaceName; ?></span>
+                                        <?php } ?>
+                                    </li>
+                                <?php } ?>
+                            </ul>
+                        <?php } ?>
+                    </article>
+                </div>
+            </div>
+        <?php
+                }
+            }
+        ?>
+    </div>
 </section>
-
-

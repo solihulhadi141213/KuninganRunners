@@ -5,7 +5,7 @@
 
     //Koneksi Dengan Data Statik
     include "_Config/Connection.php";
-    
+
     //Memanggil xtoken pertama kali
     $curl = curl_init();
     curl_setopt_array($curl, array(
@@ -18,7 +18,7 @@
     CURLOPT_SSL_VERIFYPEER =>false,
     CURLOPT_SSL_VERIFYHOST =>false,
     CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-    
+
     CURLOPT_CUSTOMREQUEST => 'POST',
     CURLOPT_POSTFIELDS =>'{
         "user_key_server" : "'.$user_key_server.'",
@@ -75,16 +75,17 @@
         }else{
             include "_Config/GlobalFunction.php";
             //Membuka Web Setting Dari Server
-            $WebSetting=WebSetting($url_server,$xtoken);
-            $WebSetting = json_decode($WebSetting, true);
-            $title_web=ShowTrueContent($WebSetting['metadata']['title']);
-            $description_web=ShowTrueContent($WebSetting['metadata']['description']);
-            $keyword_web=ShowTrueContent($WebSetting['metadata']['keyword']);
-            $author_web=ShowTrueContent($WebSetting['metadata']['x-author']);
-            $icon_web=ShowTrueContent($WebSetting['metadata']['icon']);
-            $pavicon_web=ShowTrueContent($WebSetting['metadata']['pavicon']);
-            $tentang_judul=ShowTrueContent($WebSetting['metadata']['tentang']['judul']);
-            $tentang_preview=$WebSetting['metadata']['tentang']['preview'];
+            $WebSetting      = WebSetting($url_server,$xtoken);
+            $WebSetting      = json_decode($WebSetting, true);
+            $title_web       = ShowTrueContent($WebSetting['metadata']['title']);
+            $description_web = ShowTrueContent($WebSetting['metadata']['description']);
+            $keyword_web     = ShowTrueContent($WebSetting['metadata']['keyword']);
+            $author_web      = ShowTrueContent($WebSetting['metadata']['x-author']);
+            $icon_web        = ShowTrueContent($WebSetting['metadata']['icon']);
+            $pavicon_web     = ShowTrueContent($WebSetting['metadata']['pavicon']);
+            $tentang_judul   = ShowTrueContent($WebSetting['metadata']['tentang']['judul']);
+            $tentang_preview = $WebSetting['metadata']['tentang']['preview'];
+
             //Kontak
             $kontak_alamat=ShowTrueContent($WebSetting['metadata']['kontak']['alamat']);
             $kontak_email=ShowTrueContent($WebSetting['metadata']['kontak']['email']);
@@ -92,7 +93,7 @@
             //Check Session Login Jika Ada
             if(!empty($_SESSION['id_member_login'])){
                 //Jika Session Sudah Expired
-                if($_SESSION['login_expired']<date('Y-m-d H:i:s')){
+                if(empty($_SESSION['login_expired']) || $_SESSION['login_expired']<date('Y-m-d H:i:s')){
                     unset($_SESSION['id_member_login']); // Hapus id_member_login
                     unset($_SESSION['login_expired']);  // Hapus login_expired
                     unset($_SESSION['email']);  // Hapus email
@@ -107,12 +108,12 @@
     <!doctype html>
     <html lang="id">
       <?php include "_Partial/Head.php"; ?>
-      <body class="<?php echo (empty($_GET['Page']) || (isset($_GET['Page']) && in_array($_GET['Page'], array('Login', 'Merch'), true))) ? 'home-layout' : ''; ?>">
+      <body class="<?php echo (empty($_GET['Page']) || (isset($_GET['Page']) && in_array($_GET['Page'], array('Login', 'LoginBerhasil', 'Profil', 'Galeri', 'RiwayatEvent', 'DetailEvent', 'DetailPendaftaranEvent', 'Merch', 'DetailMerch', 'Keranjang', 'Testimoni'), true))) ? 'home-layout' : ''; ?>">
         <!-- Preloader menutupi halaman sampai seluruh resource selesai dimuat. -->
         <div id="preloader" role="status" aria-label="Memuat halaman"></div>
         <?php include "_Partial/Header.php"; ?>
 
-        <main class="main<?php echo (empty($_GET['Page']) || (isset($_GET['Page']) && $_GET['Page'] === 'Merch')) ? ' home-page' : ''; ?>">
+        <main class="main<?php echo (empty($_GET['Page']) || (isset($_GET['Page']) && in_array($_GET['Page'], array('LoginBerhasil', 'Profil', 'Galeri', 'RiwayatEvent', 'DetailEvent', 'DetailPendaftaranEvent', 'DetailMerch', 'Merch', 'Keranjang', 'Testimoni'), true))) ? ' home-page' : ''; ?>">
           <?php
             include "_Partial/RoutingPage.php";
             include "_Partial/Modal.php";
@@ -129,24 +130,24 @@
         ?>
         <nav class="home-quick-nav" aria-label="Navigasi cepat">
             <a href="index.php?Page=RiwayatEvent"<?php echo in_array($quickNavPage, $quickNavEventPages, true) ? ' class="active" aria-current="page"' : ''; ?> aria-label="Event" title="Daftar Event">
-                <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                <i class="bi bi-calendar3" aria-hidden="true"></i><span>Event</span>
             </a>
             <a href="index.php?Page=Merch"<?php echo in_array($quickNavPage, $quickNavMerchPages, true) ? ' class="active" aria-current="page"' : ''; ?> title="Daftar Merchandise">
-                <i class="bi bi-bag" aria-hidden="true"></i>
+                <i class="bi bi-box" aria-hidden="true"></i><span>Merch</span>
             </a>
             <a href="index.php"<?php echo $quickNavPage === '' ? ' class="active" aria-current="page"' : ''; ?> aria-label="Home" title="Home">
-                <i class="bi bi-house" aria-hidden="true"></i>
+                <i class="bi bi-house-door" aria-hidden="true"></i><span>Home</span>
             </a>
             <a href="index.php?Page=Galeri"<?php echo in_array($quickNavPage, $quickNavGalleryPages, true) ? ' class="active" aria-current="page"' : ''; ?> title="Daftar Galeri">
-                <i class="bi bi-image" aria-hidden="true"></i>
+                <i class="bi bi-image" aria-hidden="true"></i><span>Gallery</span>
             </a>
             <?php if (!empty($_SESSION['id_member_login'])) { ?>
                 <a href="index.php?Page=Profil"<?php echo in_array($quickNavPage, array('Profil', 'UbahPassword'), true) ? ' class="active" aria-current="page"' : ''; ?> aria-label="Profil">
-                    <i class="bi bi-person" aria-hidden="true"></i>
+                    <i class="bi bi-person" aria-hidden="true"></i><span>Profil</span>
                 </a>
             <?php } else { ?>
                 <a href="index.php?Page=Login"<?php echo in_array($quickNavPage, $quickNavAccountPages, true) ? ' class="active" aria-current="page"' : ''; ?> aria-label="Login">
-                    <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                    <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span>Login</span>
                 </a>
             <?php } ?>
         </nav>

@@ -1,91 +1,59 @@
-<div class="sub-page-title dark-background">
-</div>
 <?php
-    //Menangkap Nama Album
-    if(empty($_GET['album'])){
-        echo '<section id="portfolio" class="portfolio section">';
-        echo '  <div class="container">';
-        echo '      <div class="row">';
-        echo '          <div class="col-md-12 text-center text-danger">';
-        echo '              Nama Album Tidak Boleh Kosong!';
-        echo '          </div>';
-        echo '      </div>';
-        echo '  </div>';
-        echo '</section>';
-    }else{
-        $nama_album=$_GET['album'];
+    if (empty($_GET['album'])) {
+        $albumName = '';
+    } else {
+        $albumName = (string) $_GET['album'];
+    }
+    $albumNameHtml = htmlspecialchars($albumName, ENT_QUOTES, 'UTF-8');
 ?>
-    <section id="portfolio" class="portfolio section">
-        <div class="container mb-3">
-            <div class="row mb-4">
-                <div class="col-md-12 text-center mb-4">
-                    <h4>
-                        <i class="bi bi-bookmark"></i> Album "<i><?php echo $nama_album; ?></i>"
-                    </h4>
-                    <small>
-                        Menampilkan Semua Galeri Pada Album "<i><?php echo $nama_album; ?></i>"
-                    </small>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-12 text-center">
-                    <a href="index.php?Page=Galeri" class="btn btn-md btn-outline-dark">
-                        <i class="bi bi-chevron-left"></i> Kembali Ke Album
-                    </a>
-                </div>
-            </div>
+<section id="gallery-photos" class="home-section section gallery-page" aria-labelledby="gallery-photos-title">
+    <div class="container">
+        <header class="home-section-heading">
+            <h2 id="gallery-photos-title"><i class="bi bi-images" aria-hidden="true"></i> Album &ldquo;<?php echo $albumNameHtml; ?>&rdquo;</h2>
+            <p class="gallery-intro">Dokumentasi kegiatan dalam album ini.</p>
+        </header>
+        <div class="gallery-page-action">
+            <a href="index.php?Page=Galeri" class="home-more-link"><i class="bi bi-chevron-left" aria-hidden="true"></i> Kembali ke Album</a>
         </div>
-        <div class="container mt-3">
-            <div class="row mb-3">
-                <div class="col-md-12 mb-3">
-
-                </div>
+        <?php
+            if ($albumName === '') {
+                echo '<p class="gallery-empty-state" role="alert">Nama album tidak boleh kosong.</p>';
+            } else {
+                $NamaAlbumURL = str_replace(' ', '-', $albumName);
+                $WebGaleri = json_decode(WebGaleri($url_server, $xtoken, $NamaAlbumURL), true);
+                if (!isset($WebGaleri['response']['code']) || $WebGaleri['response']['code'] !== 200) {
+                    $galleryError = htmlspecialchars((string) ($WebGaleri['response']['message'] ?? 'Terjadi kesalahan pada server.'), ENT_QUOTES, 'UTF-8');
+                    echo '<p class="gallery-empty-state" role="alert">' . $galleryError . '</p>';
+                } else {
+                    $galleryItems = is_array($WebGaleri['metadata'] ?? null) ? $WebGaleri['metadata'] : [];
+                    if (empty($galleryItems)) {
+                        echo '<p class="gallery-empty-state">Belum ada foto dalam album ini.</p>';
+                    } else {
+        ?>
+            <div class="row g-4 gallery-photo-grid">
+                <?php foreach ($galleryItems as $galleryItem) {
+                    $galleryName = htmlspecialchars((string) ($galleryItem['nama_galeri'] ?? 'Foto kegiatan'), ENT_QUOTES, 'UTF-8');
+                    $galleryImage = htmlspecialchars((string) ($galleryItem['image'] ?? ''), ENT_QUOTES, 'UTF-8');
+                    $galleryTimestamp = !empty($galleryItem['datetime']) ? strtotime($galleryItem['datetime']) : false;
+                    $galleryDate = $galleryTimestamp !== false ? date('d/m/Y', $galleryTimestamp) : '';
+                ?>
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <article class="home-content-card gallery-photo-card">
+                            <a href="<?php echo $galleryImage; ?>" title="<?php echo $galleryName; ?>" data-gallery="portfolio-gallery-branding" class="glightbox gallery-photo-link">
+                                <img src="<?php echo $galleryImage; ?>" alt="<?php echo $galleryName; ?>" loading="lazy">
+                            </a>
+                            <div class="gallery-photo-caption">
+                                <strong><?php echo $galleryName; ?></strong>
+                                <?php if ($galleryDate !== '') { ?><span><i class="bi bi-calendar3" aria-hidden="true"></i> <?php echo htmlspecialchars($galleryDate, ENT_QUOTES, 'UTF-8'); ?></span><?php } ?>
+                            </div>
+                        </article>
+                    </div>
+                <?php } ?>
             </div>
-            <?php
-                //Mengatur Properti halaman
-                $NamaAlbumURL = str_replace(' ', '-', $nama_album);
-                $WebGaleri=WebGaleri($url_server,$xtoken,$NamaAlbumURL);
-                $WebGaleri=json_decode($WebGaleri, true);
-                if($WebGaleri['response']['code']!==200){
-                    echo '<div class="row">';
-                    echo '  <div class="col-md-12 text-center text-danger">';
-                    echo '      Terjadi kesalahan pada server';
-                    echo '  </div>';
-                    echo '</div>';
-                    echo '<div class="row">';
-                    echo '  <div class="col-md-12 text-center text-danger">';
-                    echo '      '.$WebGaleri['response']['message'].'';
-                    echo '  </div>';
-                    echo '</div>';
-                }else{
-                    $metadata=$WebGaleri['metadata'];
-                    if(empty(count($metadata))){
-                        echo "Tidak Ada File Pada Album Yang Ditampilkan";
-                    }else{
-                        echo '<div class="isotope-layout" data-default-filter="*" data-layout="masonry" data-sort="original-order">';
-                        echo '  <div class="row gy-4 isotope-container mb-4" data-aos="fade-up" data-aos-delay="200">';
-                        foreach($metadata as $metadata_list){
-                            $datetime=$metadata_list['datetime'];
-                            $nama_galeri=$metadata_list['nama_galeri'];
-                            $image=$metadata_list['image'];
-                            //Format Tanggal
-                            $strtotime=strtotime($datetime);
-                            $datetime_format=date('d/m/Y', $strtotime);
-                            echo '<div class="col-lg-3 col-md-4 col-sm-6 col-6 mb-3 portfolio-item isotope-item">';
-                            echo '  <img src="' . $image . '" class="img-fluid uniform-height" alt="" width="100%">';
-                            echo '  <div class="portfolio-info">';
-                            echo '      <a href="' . $image . '" title="'.$nama_galeri.'" data-gallery="portfolio-gallery-branding" class="glightbox">';
-                            echo '          '.$nama_galeri.'';
-                            echo '      </a>';
-                            echo '      <p>'.$datetime_format.'</p>';
-                            echo '  </div>';
-                            echo '</div>';
-                        }
-                        echo '  </div>';
-                        echo '</div>';
+        <?php
                     }
                 }
-            ?>
-        </div>
-    </section>
-<?php } ?>
+            }
+        ?>
+    </div>
+</section>

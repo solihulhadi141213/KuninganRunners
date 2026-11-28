@@ -1,6 +1,6 @@
 <!-- Pustaka Dependensi Javascript (from node_modules) -->
 <script src="node_modules/jquery/dist/jquery.min.js"></script>
-<script type="module" src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js?v=5.3.9"></script>
 <script src="node_modules/aos/dist/aos.js"></script>
 <script src="node_modules/glightbox/dist/js/glightbox.min.js"></script>
 <script src="node_modules/imagesloaded/imagesloaded.pkgd.min.js"></script>

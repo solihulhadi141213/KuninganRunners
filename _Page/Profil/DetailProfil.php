@@ -130,42 +130,47 @@
                     <div class="box_custome_header">
                         <h4><i class="bi bi-arrow-right-circle"></i> Opsi Lanjutan</h4>
                     </div>
-                    <div class="services-list mt-4">
-                        <a href="index.php?Page=Keranjang">
-                            <i class="bi bi-bag-check"></i>
-                            <small>
-                                Keranjang Belanja 
-                                <?php
-                                    if(!empty($jumlah_keranjang)){
-                                        echo '('.$jumlah_keranjang.')';
-                                    }
-                                ?>
-                            </small>
+                    <div class="services-list px-3 pb-3">
+                        <a href="index.php?Page=Keranjang" class="d-flex align-items-center gap-3 py-3 border-bottom text-decoration-none">
+                            <i class="bi bi-bag-check fs-5 text-primary" aria-hidden="true"></i>
+                            <span class="flex-grow-1">
+                                <strong class="d-block text-dark">Keranjang Belanja</strong>
+                                <small class="text-secondary">Lihat barang yang Anda pilih.</small>
+                            </span>
+                            <?php if ((int) $jumlah_keranjang > 0) { ?>
+                                <span class="badge rounded-pill text-bg-primary"><?php echo number_format((int) $jumlah_keranjang, 0, ',', '.'); ?></span>
+                            <?php } ?>
+                            <i class="bi bi-chevron-right text-secondary" aria-hidden="true"></i>
                         </a>
-                        <a href="index.php?Page=RiwayatEvent">
-                            <i class="bi bi-calendar-check"></i>
-                            <small>
-                                Riwayat Pendaftaran Event 
-                                <?php
-                                    if(!empty($jumlah_pendaftaran_event)){
-                                        echo '('.$jumlah_pendaftaran_event.')';
-                                    }
-                                ?>
-                            </small>
+                        <a href="index.php?Page=RiwayatEvent" class="d-flex align-items-center gap-3 py-3 border-bottom text-decoration-none">
+                            <i class="bi bi-calendar-check fs-5 text-primary" aria-hidden="true"></i>
+                            <span class="flex-grow-1">
+                                <strong class="d-block text-dark">Riwayat Pendaftaran Event</strong>
+                                <small class="text-secondary">Lihat event yang pernah Anda ikuti.</small>
+                            </span>
+                            <?php if ((int) $jumlah_pendaftaran_event > 0) { ?>
+                                <span class="badge rounded-pill text-bg-primary"><?php echo number_format((int) $jumlah_pendaftaran_event, 0, ',', '.'); ?></span>
+                            <?php } ?>
+                            <i class="bi bi-chevron-right text-secondary" aria-hidden="true"></i>
                         </a>
-                        <a href="index.php?Page=RiwayatTransaksi">
-                            <i class="bi bi-arrow-right-circle"></i>
-                            <small>
-                                Riwayat Transaksi Pembelian 
-                                <?php
-                                    if(!empty($jumlah_transaksi_pembelian)){
-                                        echo '('.$jumlah_transaksi_pembelian.')';
-                                    }
-                                ?>
-                            </small>
+                        <a href="index.php?Page=RiwayatTransaksi" class="d-flex align-items-center gap-3 py-3 border-bottom text-decoration-none">
+                            <i class="bi bi-receipt fs-5 text-primary" aria-hidden="true"></i>
+                            <span class="flex-grow-1">
+                                <strong class="d-block text-dark">Riwayat Transaksi</strong>
+                                <small class="text-secondary">Lihat pembelian merchandise Anda.</small>
+                            </span>
+                            <?php if ((int) $jumlah_transaksi_pembelian > 0) { ?>
+                                <span class="badge rounded-pill text-bg-primary"><?php echo number_format((int) $jumlah_transaksi_pembelian, 0, ',', '.'); ?></span>
+                            <?php } ?>
+                            <i class="bi bi-chevron-right text-secondary" aria-hidden="true"></i>
                         </a>
-                        <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#ModalLogout">
-                            <i class="bi bi-lock"></i><small>Logout</small>
+                        <a href="javascript:void(0);" class="d-flex align-items-center gap-3 py-3 text-decoration-none" data-bs-toggle="modal" data-bs-target="#ModalLogout">
+                            <i class="bi bi-box-arrow-right fs-5 text-danger" aria-hidden="true"></i>
+                            <span class="flex-grow-1">
+                                <strong class="d-block text-danger">Keluar dari akun</strong>
+                                <small class="text-secondary">Akhiri sesi keanggotaan Anda.</small>
+                            </span>
+                            <i class="bi bi-chevron-right text-secondary" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>

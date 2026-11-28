@@ -1,65 +1,30 @@
 <?php
-    //Menangkap Email
-    if(!empty($_GET['email'])){
-        $email=$_GET['email'];
-    }else{
-        $email="";
-    }
+    $urlBack = isset($_SESSION['url_back']) ? (string) $_SESSION['url_back'] : '';
+    unset($_SESSION['url_back']);
 ?>
-<!-- Page Title -->
-<div class="sub-page-title dark-background">
-    <!-- <div class="row">
-        <div class="col-md-12" data-aos="fade-up" data-aos-delay="100">
-            <img src="assets/img/login.png" alt="" width="100%">
-        </div>
-    </div> -->
-</div>
-<!-- End Page Title -->
-<!-- Service Details Section -->
-<section id="service-details mt-5" class="service-details section">
+<section class="home-section section login-success-section" aria-labelledby="login-success-title">
     <div class="container">
-        <div class="row gy-5">
-            <div class="col-md-4"></div>
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
-                <div class="service-box">
-                    <div class="row mb-3">
-                        <div class="col-md-12 text-center">
-                            <h4 class="text-success">
-                                <i class="bi bi-check-circle"></i> Login Berhasil
-                            </h4>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <img src="assets/img/pendaftaran-selesai.png" alt="" width="100%">
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <?php
-                                //Apabila Sebelumnya Mempunyai URL Back
-                                if(!empty($_SESSION['url_back'])){
-                                    $url_back=$_SESSION['url_back'];
-                                    echo '<a href="'.$url_back.'" class="button_keranjang">';
-                                    echo '  <i class="bi bi-chevron-left"></i> Kembali Ke Sebelumnya';
-                                    echo '</a>';
-
-                                    //Hapus Session
-                                    unset($_SESSION['url_back']);
-                                }
-                            ?>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <a href="index.php?Page=Profil" class="button_back_to_login">
-                                <i class="bi bi-person-circle"></i> Halaman Profil Anda
+        <div class="home-section-heading">
+            <p class="home-welcome">Wilujeng Sumping</p>
+            <h2 id="login-success-title">Login Berhasil</h2>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                <article class="home-about-card text-center">
+                    <img src="assets/img/pendaftaran-selesai.png" alt="Login berhasil" class="img-fluid mb-4">
+                    <p class="home-about-copy">Anda berhasil masuk ke akun Kuningan Runner&rsquo;s.</p>
+                    <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                        <?php if ($urlBack !== '') { ?>
+                            <a href="<?php echo htmlspecialchars($urlBack, ENT_QUOTES, 'UTF-8'); ?>" class="home-more-link">
+                                <i class="bi bi-chevron-left" aria-hidden="true"></i> Kembali ke Sebelumnya
                             </a>
-                        </div>
+                        <?php } ?>
+                        <a href="index.php?Page=Profil" class="home-more-link">
+                            <i class="bi bi-person-circle" aria-hidden="true"></i> Halaman Profil Anda
+                        </a>
                     </div>
-                </div>
+                </article>
             </div>
-            <div class="col-md-4"></div>
         </div>
     </div>
 </section>

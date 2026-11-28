@@ -1,186 +1,89 @@
-<!-- Page Title -->
-<div class="sub-page-title dark-background">
-</div>
-<section id="service-details" class="service-details section">
+<?php
+    $memberCanViewHistory = !empty($_SESSION['id_member_login'])
+        && !empty($_SESSION['login_expired'])
+        && $_SESSION['login_expired'] >= date('Y-m-d H:i:s');
+
+    if (!$memberCanViewHistory) {
+        $_SESSION['url_back'] = 'index.php?Page=RiwayatEvent';
+        include "_Page/Profil/no_access_member.php";
+    } else {
+        $historyEmail = validateAndSanitizeInput($_SESSION['email'] ?? '');
+        $historyMemberId = validateAndSanitizeInput($_SESSION['id_member_login']);
+        $historyResponseRaw = RiwayatEventMember($url_server, $xtoken, $historyEmail, $historyMemberId);
+        $historyResponse = is_string($historyResponseRaw) ? json_decode($historyResponseRaw, true) : null;
+        $historyStatus = is_array($historyResponse['response'] ?? null) ? $historyResponse['response'] : [];
+        $historyCode = (int) ($historyStatus['code'] ?? 0);
+        $historyItems = ($historyCode === 200 && is_array($historyResponse['metadata'] ?? null))
+            ? $historyResponse['metadata']
+            : [];
+?>
+<section id="event-history" class="home-section login-page" aria-label="Riwayat pendaftaran event">
     <div class="container">
-        <div class="row mb-3">
-            <div class="col-md-12 mb-3">
-                <!-- Interval -->
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-12 text-center">
-                <h4>
-                    <i class="bi bi-clock-history"></i> Riwayat Event
-                </h4>
-                <small>
-                    Riwayat Semua Event Yang Pernah Diikuti
-                </small>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-12 text-center">
-                <a href="index.php?Page=Profil" class="btn btn-sm btn-outline-dark m-3">
-                    <i class="bi bi-chevron-left"></i> Halaman Profil
-                </a>
-            </div>
-        </div>
-    </div>
-        <?php
-            //Apabila ID Tidak Ada
-            if(empty($_SESSION['id_member_login'])){
-                $_SESSION['url_back']="index.php?Page=RiwayatEvent";
-                include "_Page/Profil/no_access_member.php";
-            }else{
-                 //Apabila Session Sudah Expired
-                if($_SESSION['login_expired']<date('Y-m-d H:i:s')){
-                    $_SESSION['url_back']="index.php?Page=RiwayatEvent";
-                    include "_Page/Profil/no_access_member.php";
-                }else{
-                    echo '<div class="container">';
-                    //Buat Variabel
-                    $email=$_SESSION['email'];
-                    $id_member_login=$_SESSION['id_member_login'];
-                    //Bersihkan Variabel
-                    $email=validateAndSanitizeInput($email);
-                    $id_member_login=validateAndSanitizeInput($id_member_login);
-                    //Buka Detail Event Peserta
-                    $GetRiwayatEvent=RiwayatEventMember($url_server,$xtoken,$email,$id_member_login);
-                    $response=json_decode($GetRiwayatEvent,true);
-                    //Apabila Terjadi Kesalahan Pada Saat Memperpanjang Session
-                    if($response['response']['code']!==200){
-                        echo '<div class="row mb-3">';
-                        echo '  <div class="col-md-3"></div>';
-                        echo '  <div class="col-md-6 text-center" data-aos="fade-up" data-aos-delay="100">';
-                        echo '      <img src="assets/img/no_data.png">';
-                        echo '  </div>';
-                        echo '  <div class="col-md-3"></div>';
-                        echo '</div>';
-                        echo '<div class="row mb-3">';
-                        echo '  <div class="col-md-3"></div>';
-                        echo '  <div class="col-md-6 text-center" data-aos="fade-up" data-aos-delay="100">';
-                        echo '      <div class="alert alert-danger alert-dismissible fade show" role="alert">';
-                        echo '          <small>';
-                        echo '              '.$response['response']['message'].'';
-                        echo '          </small>';
-                        echo '      </div>';
-                        echo '  </div>';
-                        echo '  <div class="col-md-3"></div>';
-                        echo '</div>';
-                    }else{
-                        $metadata=$response['metadata'];
+        <header class="login-heading">
+            <h1><i class="bi bi-clock-history" aria-hidden="true"></i> Riwayat Event</h1>
+            <p>Daftar event yang pernah Anda ikuti.</p>
+        </header>
+        <?php if ($historyCode !== 200) {
+            $historyError = htmlspecialchars((string) ($historyStatus['message'] ?? 'Riwayat event tidak dapat dimuat.'), ENT_QUOTES, 'UTF-8');
         ?>
-            <div class="row">
-                <div class="col-md-12">
-                    <?php
-                        $no=1;
-                        foreach($metadata as $ListRiwayatEvent){
-                           
-                            $id_event_peserta=$ListRiwayatEvent['id_event_peserta'];
-                            $event=$ListRiwayatEvent['event'];
-                             $id_event=$event['id_event'];
-                            $tanggal_mulai=$ListRiwayatEvent['event']['tanggal_mulai'];
-                            $kategori_pendaftaran=$ListRiwayatEvent['kategori']['kategori'];
-                            if(empty($ListRiwayatEvent['kategori']['biaya_pendaftaran'])){
-                                $biaya_pendaftaran=0;
-                            }else{
-                                $biaya_pendaftaran=$ListRiwayatEvent['kategori']['biaya_pendaftaran'];
-                            }
-                            $nama=$ListRiwayatEvent['nama'];
-                            $email=$ListRiwayatEvent['email'];
-                            $datetime=$ListRiwayatEvent['datetime'];
-                            $status=$ListRiwayatEvent['status'];
-                            $nama_event=$event['nama_event'];
-                            //Format Tanggal Daftar
-                            $strtotime1=strtotime($datetime);
-                            $strtotime2=strtotime($tanggal_mulai);
-                            $tangaal_daftar_format=date('d/m/Y',$strtotime1);
-                            $pelaksanaan_format=date('d/m/Y',$strtotime2);
-                            $jam_daftar_format=date('H:i T',$strtotime1);
-                            //Format Biaya
-                            $biaya_pendaftaran_format="Rp " . number_format($biaya_pendaftaran, 0, ',', '.');
-                    ?>
-                        <div class="box_custome">
-                            <div class="box_custome_content">
-                                <div class="row mb-3">
-                                    <div class="col-md-12">
-                                        <b>
-                                            <a href="index.php?Page=DetailPendaftaranEvent&id=<?php echo "$id_event"; ?>">
-                                                <?php echo "$no. $nama_event"; ?>
-                                            </a>
-                                        </b>
-                                    </div>
-                                </div>
-                                <div class="row mb-3">
-                                    <div class="col-md-6">
-                                        <div class="row">
-                                            <div class="col col-md-4"><small class="mobile-text">Pelaksanaan</small></div>
-                                            <div class="col col-md-8">
-                                                <small class="mobile-text">
-                                                    <code class="text text-grayish">
-                                                        <?php echo "$pelaksanaan_format"; ?>
-                                                    </code>
-                                                </small>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col col-md-4"><small class="mobile-text">Biaya Pendaftaran</small></div>
-                                            <div class="col col-md-8">
-                                                <small class="mobile-text">
-                                                    <code class="text-grayish">
-                                                        <?php echo "$biaya_pendaftaran_format"; ?>
-                                                    </code>
-                                                </small>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col col-md-4"><small class="mobile-text">Kategori</small></div>
-                                            <div class="col col-md-8">
-                                                <small class="mobile-text">
-                                                    <code class="text-grayish">
-                                                        <?php echo "$kategori_pendaftaran"; ?>
-                                                    </code>
-                                                </small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="row">
-                                            <div class="col col-md-4"><small class="mobile-text">Tanggal Daftar</small></div>
-                                            <div class="col col-md-8">
-                                                <small class="mobile-text">
-                                                    <code class="text-grayish">
-                                                        <?php echo "$tangaal_daftar_format"; ?>
-                                                    </code>
-                                                </small>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col col-md-4"><small class="mobile-text">Jam Daftar</small></div>
-                                            <div class="col col-md-8">
-                                                <small class="mobile-text">
-                                                    <code class="text-grayish">
-                                                        <?php echo "$jam_daftar_format"; ?>
-                                                    </code>
-                                                </small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    <?php
-                            $no++;
-                        }
-                    ?>
-                </div>
-            </div>
-        <?php
+            <p class="home-empty-state text-danger" role="alert"><?php echo $historyError; ?></p>
+        <?php } elseif (empty($historyItems)) { ?>
+            <p class="home-empty-state">Anda belum memiliki riwayat pendaftaran event.</p>
+        <?php } else { ?>
+            <div class="row g-4">
+                <?php foreach ($historyItems as $historyItem) {
+                    if (!is_array($historyItem)) {
+                        continue;
                     }
-                }
-            }
-        ?>
+                    $historyEvent = is_array($historyItem['event'] ?? null) ? $historyItem['event'] : [];
+                    $historyCategory = is_array($historyItem['kategori'] ?? null) ? $historyItem['kategori'] : [];
+                    $historyEventIdRaw = (string) ($historyEvent['id_event'] ?? '');
+                    $historyEventId = rawurlencode($historyEventIdRaw);
+                    $historyEventName = htmlspecialchars((string) ($historyEvent['nama_event'] ?? 'Event'), ENT_QUOTES, 'UTF-8');
+                    $historyCategoryName = htmlspecialchars((string) ($historyCategory['kategori'] ?? 'Kategori belum tersedia'), ENT_QUOTES, 'UTF-8');
+                    $eventDateRaw = $historyEvent['tanggal_mulai'] ?? '';
+                    $eventDate = is_scalar($eventDateRaw) && $eventDateRaw !== '' ? strtotime((string) $eventDateRaw) : false;
+                    $registrationDateRaw = $historyItem['datetime'] ?? '';
+                    $registrationDate = is_scalar($registrationDateRaw) && $registrationDateRaw !== '' ? strtotime((string) $registrationDateRaw) : false;
+                    $eventDateLabel = $eventDate !== false ? date('d M Y', $eventDate) : 'Tanggal menyusul';
+                    $registrationDateLabel = $registrationDate !== false ? date('d M Y, H:i', $registrationDate) : 'Tanggal tidak tersedia';
+                    $registrationFeeRaw = $historyCategory['biaya_pendaftaran'] ?? 0;
+                    $registrationFeeAmount = is_numeric($registrationFeeRaw) ? (float) $registrationFeeRaw : 0;
+                    $registrationFeeLabel = $registrationFeeAmount > 0
+                        ? 'Rp ' . number_format($registrationFeeAmount, 0, ',', '.')
+                        : 'Gratis';
+                ?>
+                    <div class="col-12 col-md-6 col-lg-4 d-flex">
+                        <article class="home-about-card h-auto w-100">
+                            <h3><?php echo $historyEventName; ?></h3>
+                            <div class="d-flex justify-content-between gap-3 py-2 border-bottom">
+                                <span class="text-secondary"><i class="bi bi-calendar3" aria-hidden="true"></i> Pelaksanaan</span>
+                                <span class="text-dark text-end"><?php echo htmlspecialchars($eventDateLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+                            </div>
+                            <div class="d-flex justify-content-between gap-3 py-2 border-bottom">
+                                <span class="text-secondary"><i class="bi bi-calendar-check" aria-hidden="true"></i> Tanggal daftar</span>
+                                <span class="text-dark text-end"><?php echo htmlspecialchars($registrationDateLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+                            </div>
+                            <div class="d-flex justify-content-between gap-3 py-2 border-bottom">
+                                <span class="text-secondary"><i class="bi bi-tag" aria-hidden="true"></i> Kategori</span>
+                                <span class="text-dark text-end"><?php echo $historyCategoryName; ?></span>
+                            </div>
+                            <div class="d-flex justify-content-between gap-3 py-2 mb-3">
+                                <span class="text-secondary"><i class="bi bi-cash-coin" aria-hidden="true"></i> Biaya</span>
+                                <strong class="text-dark text-end"><?php echo htmlspecialchars($registrationFeeLabel, ENT_QUOTES, 'UTF-8'); ?></strong>
+                            </div>
+                            <?php if ($historyEventIdRaw !== '') { ?>
+                                <a class="btn btn-primary btn-sm mt-auto align-self-start" href="index.php?Page=DetailPendaftaranEvent&amp;id=<?php echo $historyEventId; ?>">
+                                    <i class="bi bi-arrow-right-circle" aria-hidden="true"></i> Lihat pendaftaran
+                                </a>
+                            <?php } else { ?>
+                                <span class="text-secondary mt-auto">Detail event tidak tersedia.</span>
+                            <?php } ?>
+                        </article>
+                    </div>
+                <?php } ?>
+            </div>
+        <?php } ?>
     </div>
 </section>
-
-
+<?php } ?>

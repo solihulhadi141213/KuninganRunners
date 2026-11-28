@@ -1,16 +1,9 @@
-<!-- Page Title -->
-<div class="sub-page-title dark-background"></div>
-<!-- End Page Title -->
-<section id="service-details" class="service-details section">
+<section id="event-registration-detail" class="home-section section event-registration-page" aria-labelledby="event-registration-title">
     <div class="container">
-        <div class="row mb-3">
-            <div class="col-md-12 text-center">
-                <h4>
-                    <i class="bi bi-info-circle"></i> Detail Pendaftaran
-                </h4>
-                <small>Uraian dan informasi lengkap mengenai status pendaftaran event</small>
-            </div>
-        </div>
+        <header class="home-section-heading">
+            <h2 id="event-registration-title"><i class="bi bi-info-circle" aria-hidden="true"></i> Detail Pendaftaran</h2>
+            <p>Uraian dan informasi lengkap mengenai status pendaftaran event.</p>
+        </header>
         <div class="row">
             <div class="col-md-12">
                 <?php
@@ -30,22 +23,18 @@
             //Apabila ID Tidak Ada
             if(empty($_GET['id'])){
                 include "_Page/Error/no_id.php";
-                exit;
+                echo '</div></section>';
+                return;
             }
             //Buat Variabel
             $id_event=validateAndSanitizeInput($_GET['id']);
 
             //Validasi Akses Pengguna
-            if(empty($_SESSION['id_member_login'])&&empty($_SESSION['id_member_login'])){
+            if(empty($_SESSION['id_member_login']) || empty($_SESSION['login_expired']) || empty($_SESSION['email']) || $_SESSION['login_expired']<date('Y-m-d H:i:s')){
+                $_SESSION['url_back']="index.php?Page=DetailPendaftaranEvent&id=" . rawurlencode((string) $id_event);
                 include "_Page/Error/no_access.php";
-                $_SESSION['url_back']="index.php?Page=DetailPendaftaranEvent&id=$id_event";
-                exit;
-            }
-            //Apabila Session Sudah Expired
-            if($_SESSION['login_expired']<date('Y-m-d H:i:s')){
-                include "_Page/Error/no_access.php";
-                $_SESSION['url_back']="index.php?Page=DetailPendaftaranEvent&id=$id_event";
-                exit;
+                echo '</div></section>';
+                return;
             }
 
             //Perpanjang Session Akses Member
@@ -60,76 +49,60 @@
             $GetDetailEvent=DetailEvent($url_server,$xtoken,$id_event);
             $response_detail_event=json_decode($GetDetailEvent,true);
             //Apabila Terjadi Kesalahan Pada Saat Memperpanjang Session
-            if($response_detail_event['response']['code']!==200){
+            if((int) ($response_detail_event['response']['code'] ?? 0) !== 200){
+                $detailEventError = htmlspecialchars((string) ($response_detail_event['response']['message'] ?? 'Detail event tidak dapat dimuat.'), ENT_QUOTES, 'UTF-8');
                 echo '  <div class="container">';
                 echo '      <div class="row gy-5">';
-                echo '          <div class="col-md-4"></div>';
-                echo '              <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">';
-                echo '                  <div class="service-box">';
-                echo '                      <div class="alert alert-danger alert-dismissible fade show" role="alert">';
-                echo '                          <small>';
-                echo '                              '.$response['response']['message'].'';
-                echo '                          </small>';
-                echo '                      </div>';
-                echo '                  </div>';
-                echo '              </div>';
-                echo '          <div class="col-md-4"></div>';
+                echo '          <div class="col-12"><p class="home-empty-state text-danger" role="alert">'.$detailEventError.'</p></div>';
                 echo '      </div>';
                 echo '  </div>';
-                exit;
+                echo '</div></section>';
+                return;
             }
-            $metadata_detail_event=$response_detail_event['metadata'];
-            $tanggal_mulai=$metadata_detail_event['tanggal_mulai'];
-            $tanggal_selesai=$metadata_detail_event['tanggal_selesai'];
-            $mulai_pendaftaran=$metadata_detail_event['mulai_pendaftaran'];
-            $selesai_pendaftaran=$metadata_detail_event['selesai_pendaftaran'];
-            $nama_event=$metadata_detail_event['nama_event'];
+            $metadata_detail_event = is_array($response_detail_event['metadata'] ?? null) ? $response_detail_event['metadata'] : [];
+            $tanggal_mulai=$metadata_detail_event['tanggal_mulai'] ?? '';
+            $tanggal_selesai=$metadata_detail_event['tanggal_selesai'] ?? '';
+            $mulai_pendaftaran=$metadata_detail_event['mulai_pendaftaran'] ?? '';
+            $selesai_pendaftaran=$metadata_detail_event['selesai_pendaftaran'] ?? '';
+            $nama_event=$metadata_detail_event['nama_event'] ?? 'Event';
+            $eventStartTimestamp = $tanggal_mulai !== '' ? strtotime($tanggal_mulai) : false;
+            $eventEndTimestamp = $tanggal_selesai !== '' ? strtotime($tanggal_selesai) : false;
+            $registrationStartTimestamp = $mulai_pendaftaran !== '' ? strtotime($mulai_pendaftaran) : false;
+            $registrationEndTimestamp = $selesai_pendaftaran !== '' ? strtotime($selesai_pendaftaran) : false;
+            $eventDateLabel = $eventStartTimestamp !== false ? date('d F Y', $eventStartTimestamp) : 'Tanggal menyusul';
+            $eventTimeStartLabel = $eventStartTimestamp !== false ? date('H:i', $eventStartTimestamp) : '--:--';
+            $eventTimeEndLabel = $eventEndTimestamp !== false ? date('H:i T', $eventEndTimestamp) : '--:--';
+            $registrationStartLabel = $registrationStartTimestamp !== false ? date('d F Y', $registrationStartTimestamp) : 'Tanggal menyusul';
+            $registrationEndLabel = $registrationEndTimestamp !== false ? date('d F Y', $registrationEndTimestamp) : 'Tanggal menyusul';
             
             //Tampilkan Informasi Event
             echo '
                 <div class="container">
-                <div class="row">
+                <div class="row event-registration-back-row">
                     <div class="col-12">
-                        <a href="index.php?Page=DetailEvent&id='.$id_event.'">
+                        <a class="home-more-link event-registration-back-link" href="index.php?Page=DetailEvent&id='.$id_event.'">
                             <i class="bi bi-chevron-left"></i> Kembali
                         </a>
                     </div>
                 </div>
-                    <div class="row mb-2">
+                    <div class="row mb-4">
                         <div class="col-12">
-                            <div class="box_custome">
-                                <div class="services-list">
+                            <div class="event-registration-card">
                                     <div class="row mb-2">
-                                        <div class="col-12 mobile-text"><b>Informasi Event</b></div>
+                                        <div class="col-12"><h3>Informasi Event</h3></div>
                                     </div>
-                                    <div class="row mb-2">
-                                        <div class="col-4 mobile-text"><small>Nama Event</small></div>
-                                        <div class="col-1"><small>:</small></div>
-                                        <div class="col-7 mobile-text">
-                                            <small>
-                                                '.$nama_event.'
-                                            </small>
-                                        </div>
+                                    <div class="row mb-2 event-registration-info-row">
+                                        <div class="col-5 col-md-4"><small>Nama Event</small></div>
+                                        <div class="col-7 col-md-8"><small>'.htmlspecialchars((string) $nama_event, ENT_QUOTES, 'UTF-8').'</small></div>
                                     </div>
-                                    <div class="row mb-2">
-                                        <div class="col-4 mobile-text"><small>Pelaksanaan</small></div>
-                                        <div class="col-1"><small>:</small></div>
-                                        <div class="col-7 mobile-text">
-                                            <small>
-                                                '.date('d F Y', strtotime($tanggal_mulai)).' ('.date('H:i', strtotime($tanggal_mulai)).' s/d '.date('H:i T', strtotime($tanggal_selesai)).')
-                                            </small>
-                                        </div>
+                                    <div class="row mb-2 event-registration-info-row">
+                                        <div class="col-5 col-md-4"><small>Pelaksanaan</small></div>
+                                        <div class="col-7 col-md-8"><small>'.$eventDateLabel.' ('.$eventTimeStartLabel.' s/d '.$eventTimeEndLabel.')</small></div>
                                     </div>
-                                    <div class="row mb-2">
-                                        <div class="col-4 mobile-text"><small>Pendaftaran</small></div>
-                                        <div class="col-1"><small>:</small></div>
-                                        <div class="col-7 mobile-text">
-                                            <small>
-                                                '.date('d F Y', strtotime($mulai_pendaftaran)).' s/d '.date('d F Y', strtotime($mulai_pendaftaran)).'
-                                            </small>
-                                        </div>
+                                    <div class="row mb-0 event-registration-info-row">
+                                        <div class="col-5 col-md-4"><small>Pendaftaran</small></div>
+                                        <div class="col-7 col-md-8"><small>'.$registrationStartLabel.' s/d '.$registrationEndLabel.'</small></div>
                                     </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -141,17 +114,16 @@
             $response_peserta_member=json_decode($DaftarPesertaByMember,true);
             
             //Apabila Terjadi Kesalahan Pada Saat Menampilkan Daftar Peserta
-            if($response_peserta_member['response']['code']!==200){
-                echo '
-                    <div class="alert alert-danger">
-                        '.$response['response']['message'].'
-                    </div>
-                ';
-                exit;
+            if((int) ($response_peserta_member['response']['code'] ?? 0) !== 200){
+                $participantError = htmlspecialchars((string) ($response_peserta_member['response']['message'] ?? 'Daftar peserta tidak dapat dimuat.'), ENT_QUOTES, 'UTF-8');
+                echo '<div class="home-empty-state text-danger" role="alert">'.$participantError.'</div>';
+                echo '</div></section>';
+                return;
             }
 
-            $metadata_peserta_member=$response_peserta_member['metadata']['list_peserta'];
-            $detail_transaksi=$response_peserta_member['metadata']['detail_transaksi'];
+            $participantMetadata = is_array($response_peserta_member['metadata'] ?? null) ? $response_peserta_member['metadata'] : [];
+            $metadata_peserta_member = is_array($participantMetadata['list_peserta'] ?? null) ? $participantMetadata['list_peserta'] : [];
+            $detail_transaksi = is_array($participantMetadata['detail_transaksi'] ?? null) ? $participantMetadata['detail_transaksi'] : [];
         ?>
         <div class="container">
             <div class="row">
@@ -160,7 +132,7 @@
                         //Jika Transaksi Belum Ada Ijinkan Bersangkutan Tambah Peserta
                         if(empty($detail_transaksi['kode_transaksi'])){
                             echo '
-                                <button type="button" class="button_pendaftaran" data-bs-toggle="modal" data-bs-target="#ModalTambahPeserta" data-id1="'.$id_event.'" data-id2="'.$id_member_login.'">
+                                <button type="button" class="button_pendaftaran mb-3" data-bs-toggle="modal" data-bs-target="#ModalTambahPeserta" data-id1="'.$id_event.'" data-id2="'.$id_member_login.'">
                                     <i class="bi bi-plus"></i> Tambah Peserta
                                 </button>
                             ';
@@ -168,12 +140,11 @@
                     ?>
                 </div>
             </div>
-            <div class="row mb-2">
+            <div class="row mb-4">
                 <div class="col-12">
-                    <div class="box_custome">
-                        <div class="services-list">
+                    <div class="event-registration-card">
                             <?php
-                                if(empty(count($metadata_peserta_member))){
+                                if(empty($metadata_peserta_member)){
                                     echo '
                                         <div class="alert alert-danger mobile-text">Belum ada daftar peserta</div>
                                     ';
@@ -181,12 +152,12 @@
                                     $no=1;
                                     $jumlah_tagihan=0;
                                     foreach ($metadata_peserta_member as $metadata_peserta_member_list) {
-                                        $id_event_peserta=$metadata_peserta_member_list['id_event_peserta'];
-                                        $status=$metadata_peserta_member_list['status'];
-                                        $biaya_pendaftaran=$metadata_peserta_member_list['biaya_pendaftaran'];
-                                        $kategori=$metadata_peserta_member_list['kategori'];
-                                        $email=$metadata_peserta_member_list['email'];
-                                        $list_assesment=$metadata_peserta_member_list['list_assesment'];
+                                        $id_event_peserta=$metadata_peserta_member_list['id_event_peserta'] ?? '';
+                                        $status=$metadata_peserta_member_list['status'] ?? '';
+                                        $biaya_pendaftaran=(float) ($metadata_peserta_member_list['biaya_pendaftaran'] ?? 0);
+                                        $kategori=$metadata_peserta_member_list['kategori'] ?? '';
+                                        $email=$metadata_peserta_member_list['email'] ?? '';
+                                        $list_assesment=is_array($metadata_peserta_member_list['list_assesment'] ?? null) ? $metadata_peserta_member_list['list_assesment'] : [];
                                         $biaya_pendaftaran_format='Rp ' . number_format($biaya_pendaftaran, 0, ',', '.');
                                         //Routing Status
                                         if($status=="Lunas"){
@@ -195,8 +166,9 @@
                                             $label_status='<span class="badge bg-danger">Pending</span>';
                                         }
                                         $jumlah_tagihan=$jumlah_tagihan+$biaya_pendaftaran;
-                                        echo '<div class="row mb-3 border-1 border-bottom">';
-                                        echo '  <div class="col-10 mb-2 mobile-text"><b>'.$no.'. '.$metadata_peserta_member_list['nama'].'</b></div>';
+                                        echo '<div class="row mb-4 pb-3 border-bottom event-registration-person">';
+                                        $nama_peserta = htmlspecialchars((string) ($metadata_peserta_member_list['nama'] ?? 'Peserta'), ENT_QUOTES, 'UTF-8');
+                                        echo '  <div class="col-10 mb-2 mobile-text"><b>'.$no.'. '.$nama_peserta.'</b></div>';
                                         if(empty($detail_transaksi['kode_transaksi'])){
                                             echo '  
                                                 <div class="col-2 mb-2 text-end">
@@ -208,36 +180,37 @@
                                         }
                                         echo '  <div class="col-12 mb-2 mobile-text">';
                                         echo '  
-                                            <div class="row mb-2">
-                                                <div class="col-4"><small>Email</small></div>
-                                                <div class="col-1"><small>:</small></div>
-                                                <div class="col-7"><small>'.$email.'</small></div>
+                                            <div class="row mb-2 event-registration-info-row">
+                                                <div class="col-5 col-md-4"><small>Email</small></div>
+                                                <div class="col-7 col-md-8"><small>'.htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8').'</small></div>
                                             </div>
                                         ';
 
                                         foreach ($list_assesment as $list_assesment_list) {
+                                            if (!is_array($list_assesment_list)) {
+                                                continue;
+                                            }
+                                            $form_name = htmlspecialchars((string) ($list_assesment_list['form_name'] ?? ''), ENT_QUOTES, 'UTF-8');
+                                            $assessment_value = htmlspecialchars((string) ($list_assesment_list['assesment_value'] ?? ''), ENT_QUOTES, 'UTF-8');
                                             echo '  
-                                                <div class="row mb-2">
-                                                    <div class="col-4"><small>'.$list_assesment_list['form_name'].'</small></div>
-                                                    <div class="col-1"><small>:</small></div>
-                                                    <div class="col-7"><small>'.$list_assesment_list['assesment_value'].'</small></div>
+                                                <div class="row mb-2 event-registration-info-row">
+                                                    <div class="col-5 col-md-4"><small>'.$form_name.'</small></div>
+                                                    <div class="col-7 col-md-8"><small>'.$assessment_value.'</small></div>
                                                 </div>
                                             ';
                                         }
                                         
                                         echo '  
-                                            <div class="row mb-2">
-                                                <div class="col-4"><small>Kategori</small></div>
-                                                <div class="col-1"><small>:</small></div>
-                                                <div class="col-7"><small>'.$kategori.'</small></div>
+                                            <div class="row mb-2 event-registration-info-row">
+                                                <div class="col-5 col-md-4"><small>Kategori</small></div>
+                                                <div class="col-7 col-md-8"><small>'.htmlspecialchars((string) $kategori, ENT_QUOTES, 'UTF-8').'</small></div>
                                             </div>
                                         ';
 
                                         echo '  
-                                            <div class="row mb-2">
-                                                <div class="col-4"><small>Biaya Pendaftaran</small></div>
-                                                <div class="col-1"><small>:</small></div>
-                                                <div class="col-7"><small>'.$biaya_pendaftaran_format.'</small></div>
+                                            <div class="row mb-2 event-registration-info-row">
+                                                <div class="col-5 col-md-4"><small>Biaya Pendaftaran</small></div>
+                                                <div class="col-7 col-md-8"><small>'.$biaya_pendaftaran_format.'</small></div>
                                             </div>
                                         ';
 
@@ -406,7 +379,6 @@
                                     }
                                 }
                             ?>
-                        </div>
                     </div>
                 </div>
             </div>

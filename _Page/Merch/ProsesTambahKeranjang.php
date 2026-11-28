@@ -159,7 +159,6 @@
                                 }
                             }
                         }
-                        curl_close($curl);
                     }
                 }
             }

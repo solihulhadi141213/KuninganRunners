@@ -1,37 +1,17 @@
-<div class="sub-page-title dark-background">
-</div>
-<section id="member-baru" class="member-baru section">
-    <div class="container mb-3">
-        <div class="row">
-            <div class="col-md-12 text-center mb-3">
-                <h4>
-                    <i class="bi bi-chat-dots"></i> Testimoni Member
-                </h4>
-                <small>
-                    Menampilkan Semua Testimoni Dari Member
-                </small>
-            </div>
+<section id="member-baru" class="home-section section login-page" aria-labelledby="testimoni-title">
+    <div class="container">
+        <header class="home-section-heading">
+            <h2 id="testimoni-title"><i class="bi bi-chat-dots" aria-hidden="true"></i> Testimoni Member</h2>
+            <p>Pengalaman dan cerita dari para member Kuningan Runner&rsquo;s.</p>
+        </header>
+        <div class="home-section-action mb-4">
+            <a href="index.php" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-house" aria-hidden="true"></i> Kembali ke Beranda
+            </a>
         </div>
-        <div class="row mb-4">
-            <div class="col-md-12 text-center">
-                <a href="index.php" class="btn btn-md btn-outline-dark">
-                    <i class="bi bi-chevron-left"></i> Kembali Ke Beranda
-                </a>
-            </div>
-        </div>
-    </div>
-    <div class="container mt-3">
-        <div class="row mb-3">
-            <div class="col-md-12 mb-3">
-                <form action="javascript:void(0);" id="ProsesFilter">
-                    <input type="hidden" name="page" id="put_page">
-                </form>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-12" id="MenampilkanListTestimoni">
-                
-            </div>
-        </div>
+        <form action="javascript:void(0);" id="ProsesFilter">
+            <input type="hidden" name="page" id="put_page" value="1">
+        </form>
+        <div id="MenampilkanListTestimoni" aria-live="polite" aria-busy="true"></div>
     </div>
 </section>

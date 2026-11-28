@@ -133,7 +133,6 @@
                     }
                 }
             }
-            curl_close($curl);
         }
     }
     //Membuat Array

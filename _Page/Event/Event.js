@@ -26,6 +26,45 @@ function list_peserta_event() {
 }
 //Menampilkan List Peserta Event Pertama Kali
 $(document).ready(function() {
+
+    // Proses pendaftaran untuk member yang sudah login dari halaman Detail Event.
+    $('#ProsesPendaftaranEvent').on('submit', function (event) {
+        event.preventDefault();
+
+        var form = this;
+        var $submitButton = $('#ButtonPendaftaranEvent');
+        var $notice = $('#NotifikasiPendaftaranEvent');
+        var eventId = $(form).find('[name="id_event"]').val();
+
+        $submitButton.prop('disabled', true);
+        $notice.text('Memproses pendaftaran...');
+
+        $.ajax({
+            url: '_Page/Event/ProsesPendaftaranEvent.php',
+            type: 'POST',
+            data: $(form).serialize(),
+            dataType: 'json'
+        }).done(function (response) {
+            if (Number(response.code) === 200) {
+                $('#ModalPendaftaranEvent').modal('hide');
+                Swal.fire({
+                    title: 'Pendaftaran berhasil',
+                    text: response.message || 'Anda berhasil terdaftar pada event ini.',
+                    icon: 'success',
+                    confirmButtonText: 'Lihat Detail Pendaftaran'
+                }).then(function () {
+                    window.location.href = 'index.php?Page=DetailPendaftaranEvent&id=' + encodeURIComponent(eventId);
+                });
+                return;
+            }
+
+            $notice.text(response.message || 'Pendaftaran belum berhasil. Silakan coba kembali.');
+        }).fail(function () {
+            $notice.text('Terjadi kesalahan saat mengirim pendaftaran. Silakan coba kembali.');
+        }).always(function () {
+            $submitButton.prop('disabled', false);
+        });
+    });
     
     list_peserta_event();
 

@@ -1,32 +1,13 @@
-<div class="sub-page-title dark-background">
-    <!-- Interval Backgroun -->
-</div>
-<section id="service-details mt-5" class="service-details section">
+<section id="cart-page" class="home-section section login-page" aria-labelledby="cart-page-title">
     <div class="container mb-3">
-        <div class="row">
-            <div class="col-md-12 text-center mb-3">
-                <h4>
-                    <i class="bi bi-bag-check"></i> Keranjang Belanja
-                </h4>
-                <small>
-                    Berikut ini adalah halaman keranjang belanja. Silahkan lanjutkan proses untuk menyelesaikan transaksi.
-                </small>
-            </div>
+        <header class="home-section-heading">
+            <h2 id="cart-page-title"><i class="bi bi-bag-check" aria-hidden="true"></i> Keranjang Belanja</h2>
+            <p>Periksa item dan informasi pengiriman sebelum melanjutkan transaksi.</p>
+        </header>
+        <div class="home-section-action mb-4 d-flex justify-content-center flex-wrap gap-2">
+            <a href="index.php?Page=Profil" class="home-more-link"><i class="bi bi-person-circle" aria-hidden="true"></i> Profil</a>
+            <a href="index.php?Page=Merch" class="home-more-link"><i class="bi bi-box" aria-hidden="true"></i> Merchandise</a>
         </div>
-        <div class="row mb-4">
-            <div class="col-md-12 text-center">
-                <div class="btn-group">
-                    <a href="index.php?Page=Profil" class="btn btn-sm btn-outline-dark">
-                        <i class="bi bi-person-circle"></i> Profil
-                    </a>
-                    <a href="index.php?Page=Merch" class="btn btn-sm btn-outline-dark">
-                        <i class="bi bi-box"></i> Merchandise
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="container mb-3">
         <?php
             //Sebelum Menampilkan Halaman Login, Lakukan Validasi Terhadap Session id_member_login
             //Apabila Session Tidak Ada
@@ -52,7 +33,7 @@
                         echo '                  <div class="service-box">';
                         echo '                      <div class="alert alert-danger alert-dismissible fade show" role="alert">';
                         echo '                          <small>';
-                        echo '                              '.$response['response']['message'].'';
+                        echo '                               '.$response['response']['message'].'';
                         echo '                          </small>';
                         echo '                      </div>';
                         echo '                  </div>';
@@ -94,14 +75,19 @@
                             //Apabila Berhasil Tampilkan Keranjang
                             $DataKeranjang=DataKeranjang($url_server,$xtoken,$email_member,$id_member_login);
                             $keranjang_array=json_decode($DataKeranjang, true);
-                            if($keranjang_array['response']['code']!==200){
+                            $keranjang_response = is_array($keranjang_array['response'] ?? null)
+                                ? $keranjang_array['response']
+                                : [];
+                            if((int)($keranjang_response['code'] ?? 0) !== 200){
+                                $keranjang_error = $keranjang_response['message']
+                                    ?? 'Data keranjang tidak dapat dimuat. Silakan coba kembali.';
                                 echo '      <div class="row">';
                                 echo '          <div class="col-md-4"></div>';
                                 echo '              <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">';
                                 echo '                  <div class="service-box">';
                                 echo '                      <div class="alert alert-danger alert-dismissible fade show" role="alert">';
                                 echo '                          <small>';
-                                echo '                              '.$response['response']['message'].'';
+                                echo '                              '.htmlspecialchars((string)$keranjang_error, ENT_QUOTES, 'UTF-8').'';
                                 echo '                          </small>';
                                 echo '                      </div>';
                                 echo '                  </div>';
@@ -109,8 +95,10 @@
                                 echo '          <div class="col-md-4"></div>';
                                 echo '      </div>';
                             }else{
-                                $metadata=$keranjang_array['metadata'];
-                                $keranjang=$metadata['keranjang'];
+                                $metadata = is_array($keranjang_array['metadata'] ?? null)
+                                    ? $keranjang_array['metadata']
+                                    : [];
+                                $keranjang = $metadata['keranjang'] ?? [];
                                 if(empty($keranjang)){
                                     echo '<div class="row">';
                                     echo '  <div class="col-md-3"></div>';
@@ -139,10 +127,10 @@
                                         <input type="hidden" id="PutKabupatenMember" value="<?php echo $kabupaten_member; ?>">
                                         <input type="hidden" id="PutKecamatanMember" value="<?php echo $kecamatan_member; ?>">
                                         <input type="hidden" id="PutDesaMember" value="<?php echo $desa_member; ?>">
-                                        <div class="row mb-3">
-                                            <div class="col-md-6">
-                                                <div class="box_custome">
-                                                    <div class="box_custome_content">
+                                        <div class="row g-4 mb-3">
+                                            <div class="col-md-6 d-flex">
+                                                <article class="home-about-card h-auto w-100">
+                                                    <div class="w-100">
                                                         <div class="row mb-3">
                                                             <div class="col-md-12">
                                                                 <b>Rincian Item Barang</b>
@@ -159,7 +147,9 @@
                                                         </div>
                                                         <?php
                                                             $no=1;
-                                                            $list_keranjang=$metadata['list_keranjang'];
+                                                            $list_keranjang = is_array($metadata['list_keranjang'] ?? null)
+                                                                ? $metadata['list_keranjang']
+                                                                : [];
                                                             foreach ($list_keranjang as $list_keranjang_key) {
                                                                 $id_transaksi_keranjang=$list_keranjang_key['id_transaksi_keranjang'];
                                                                 $id_barang=$list_keranjang_key['id_barang'];
@@ -239,11 +229,11 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                </article>
                                             </div>
-                                            <div class="col-md-6">
-                                                <div class="box_custome">
-                                                    <div class="box_custome_content">
+                                            <div class="col-md-6 d-flex">
+                                                <article class="home-about-card h-auto w-100">
+                                                    <div class="w-100">
                                                         <div class="row mb-3">
                                                             <div class="col-md-12">
                                                                 <b>Informasi Pengiriman</b>
@@ -362,7 +352,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                </article>
                                             </div>
                                         </div>
                                     </form>
