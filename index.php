@@ -108,12 +108,12 @@
     <!doctype html>
     <html lang="id">
       <?php include "_Partial/Head.php"; ?>
-      <body class="<?php echo (empty($_GET['Page']) || (isset($_GET['Page']) && in_array($_GET['Page'], array('Login', 'LoginBerhasil', 'Profil', 'Galeri', 'RiwayatEvent', 'DetailEvent', 'DetailPendaftaranEvent', 'Merch', 'DetailMerch', 'Keranjang', 'Testimoni'), true))) ? 'home-layout' : ''; ?>">
+      <body class="<?php echo (empty($_GET['Page']) || (isset($_GET['Page']) && in_array($_GET['Page'], array('Login', 'LoginBerhasil', 'Profil', 'Galeri', 'RiwayatEvent', 'DetailEvent', 'DetailPendaftaranEvent', 'Merch', 'DetailMerch', 'Keranjang', 'RiwayatTransaksi', 'DetailTransaksi', 'Testimoni'), true))) ? 'home-layout' : ''; ?>">
         <!-- Preloader menutupi halaman sampai seluruh resource selesai dimuat. -->
         <div id="preloader" role="status" aria-label="Memuat halaman"></div>
         <?php include "_Partial/Header.php"; ?>
 
-        <main class="main<?php echo (empty($_GET['Page']) || (isset($_GET['Page']) && in_array($_GET['Page'], array('LoginBerhasil', 'Profil', 'Galeri', 'RiwayatEvent', 'DetailEvent', 'DetailPendaftaranEvent', 'DetailMerch', 'Merch', 'Keranjang', 'Testimoni'), true))) ? ' home-page' : ''; ?>">
+        <main class="main<?php echo (empty($_GET['Page']) || (isset($_GET['Page']) && in_array($_GET['Page'], array('LoginBerhasil', 'Profil', 'Galeri', 'RiwayatEvent', 'DetailEvent', 'DetailPendaftaranEvent', 'DetailMerch', 'Merch', 'Keranjang', 'RiwayatTransaksi', 'DetailTransaksi', 'Testimoni'), true))) ? ' home-page' : ''; ?>">
           <?php
             include "_Partial/RoutingPage.php";
             include "_Partial/Modal.php";

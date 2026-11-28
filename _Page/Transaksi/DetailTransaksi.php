@@ -1,7 +1,14 @@
-<div class="sub-page-title dark-background">
-    <!-- Interval Backgroun -->
-</div>
-<section id="service-details mt-5" class="service-details section">
+<section id="transaction-detail" class="home-section section login-page transaction-detail-page" aria-labelledby="transaction-detail-title">
+    <div class="container">
+        <header class="home-section-heading">
+            <h2 id="transaction-detail-title"><i class="bi bi-info-circle" aria-hidden="true"></i> Detail Transaksi Pembelian</h2>
+            <p>Informasi pembayaran, rincian barang, dan pengiriman transaksi.</p>
+        </header>
+        <div class="home-section-action mb-4 d-flex justify-content-center flex-wrap gap-2">
+            <a href="index.php?Page=Profil" class="home-more-link"><i class="bi bi-person-circle" aria-hidden="true"></i> Profil</a>
+            <a href="index.php?Page=RiwayatTransaksi" class="home-more-link"><i class="bi bi-clock-history" aria-hidden="true"></i> Riwayat Transaksi</a>
+        </div>
+    </div>
     <?php
         //Tangkap Kode
         if(empty($_GET['kode'])){
@@ -19,30 +26,6 @@
             $kode_transaksi=$_GET['kode'];
         }
     ?>
-    <div class="container mb-3">
-        <div class="row">
-            <div class="col-md-12 text-center mb-3">
-                <h4>
-                    <i class="bi bi-info-circle"></i> Detail Transaksi Pembelian
-                </h4>
-                <small>
-                    Berikut ini adalah halaman detail transaksi.
-                </small>
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="col-md-12 text-center">
-                <div class="btn-group">
-                    <a href="index.php?Page=Profil" class="btn btn-sm btn-outline-dark">
-                            <small><i class="bi bi-person-circle"></i> Halaman Profil</small>
-                        </a>
-                        <a href="index.php?Page=RiwayatTransaksi" class="btn btn-sm btn-outline-dark">
-                            <small><i class="bi bi-clock-history"></i> Transaksi</small>
-                        </a>
-                </div>
-            </div>
-        </div>
-    </div>
     <div class="container mb-3">
         <?php
             //Sebelum Menampilkan Halaman Login, Lakukan Validasi Terhadap Session id_member_login
@@ -164,8 +147,8 @@
                                     }
                                 }
         ?>
-                                <div class="box_custome">
-                                    <div class="box_custome_content">
+                                <div class="home-about-card h-auto w-100">
+                                    <div class="w-100">
                                         <div class="row mb-3">
                                             <div class="col-md-12">
                                                 <b>
@@ -256,8 +239,8 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="box_custome">
-                                    <div class="box_custome_content">
+                                <div class="home-about-card h-auto w-100">
+                                    <div class="w-100">
                                         <div class="row">
                                             <div class="col-md-12 mb-3">
                                                 <b>
@@ -434,7 +417,7 @@
                                             if($status=="Pending"){
                                                 echo '<div class="row mb-2 mt-3">';
                                                 echo '  <div class="col col-md-12 text-center">';
-                                                echo '      <button type="button" class="button_more" data-bs-toggle="modal" data-bs-target="#ModalPembayaran" data-id="'.$kode_transaksi.'">';
+                                                echo '      <button type="button" class="home-more-link" data-bs-toggle="modal" data-bs-target="#ModalPembayaran" data-id="'.$kode_transaksi.'">';
                                                 echo '          Selesaikan Pembayaran';
                                                 echo '      </button>';
                                                 echo '  </div>';
@@ -447,8 +430,8 @@
                                 <?php
                                     if(empty($transaksi_pengiriman)){
                                         echo '
-                                            <div class="box_custome">
-                                                <div class="box_custome_content">
+                                            <div class="home-about-card h-auto w-100">
+                                                <div class="w-100">
                                                     <div class="row">
                                                         <div class="col-md-12 mb-3">
                                                             <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -515,8 +498,8 @@
                                                 $label_resi='<span class="text-dark text-decoration-underline">'.$transaksi_pengiriman['no_resi'].'</span>';
                                             }
                                             echo '
-                                                <div class="box_custome">
-                                                    <div class="box_custome_content">
+                                                <div class="home-about-card h-auto w-100">
+                                                    <div class="w-100">
                                                         <div class="row mb-2">
                                                             <div class="col col-md-4"><small class="mobile-text">No.Resi</small></div>
                                                             <div class="col col-md-8">

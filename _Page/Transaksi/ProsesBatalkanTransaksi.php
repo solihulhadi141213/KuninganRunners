@@ -146,7 +146,6 @@
                                 }
                             }
                         }
-                        curl_close($curl);
                     }
                 }
             }

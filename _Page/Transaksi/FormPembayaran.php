@@ -46,22 +46,23 @@
                 $datetime_expired ="";
                 $keterangan='Invalid JSON response: ' . $response;
             }else{
+                $tokenResponse = is_array($arry_res) && is_array($arry_res['response'] ?? null)
+                    ? $arry_res['response']
+                    : [];
                 //Apabila Otentifikasi token tidak valid
-                if($arry_res['response']['code']!==200) {
+                if((int) ($tokenResponse['code'] ?? 0) !== 200) {
                     $xtoken ="";
                     $datetime_expired ="";
-                    $keterangan=$arry_res['response']['message'];
+                    $keterangan=$tokenResponse['message'] ?? 'Respons token tidak valid.';
                 }else{
-                    $metadata = $arry_res['metadata'];
+                    $metadata = is_array($arry_res['metadata'] ?? null) ? $arry_res['metadata'] : [];
                     //Apabila Berhasil
-                    $xtoken = $metadata['x-token'];
-                    $datetime_expired = $metadata['datetime_expired'];
+                    $xtoken = $metadata['x-token'] ?? '';
+                    $datetime_expired = $metadata['datetime_expired'] ?? '';
                     $keterangan="";
                 }
             }
         }
-        //Tutup Curl
-        curl_close($curl);
         //Routing Apabila Ctoken Berhasil Dibuat
         if(empty($xtoken)){
             echo '<div class="alert alert-danger alert-dismissible fade show" role="alert">';
@@ -124,39 +125,49 @@
                     $snap_token=GenerateSnapTokenTransaksi($url_server,$xtoken,$email_member,$id_member_login,$kode_transaksi);
                     //Decode Response
                     $snap_token_arry=json_decode($snap_token, true);
-                    if($snap_token_arry['response']['code']!==200){
+                    $snap_response = is_array($snap_token_arry) && is_array($snap_token_arry['response'] ?? null)
+                        ? $snap_token_arry['response']
+                        : [];
+                    if((int) ($snap_response['code'] ?? 0) !== 200){
                         echo '<div class="alert alert-danger alert-dismissible fade show" role="alert">';
                         echo '  <small>';
-                        echo '      '.$snap_token_arry['response']['message'].'';
+                        echo '      '.htmlspecialchars((string) ($snap_response['message'] ?? 'Respons pembayaran tidak valid. Silakan coba kembali.Ressponse : '.$snap_token.''), ENT_QUOTES, 'UTF-8').'';
                         echo '  </small>';
                         echo '</div>';
                     }else{
                         //Apabila Berhasil Buka Metadata
-                        $snap_token_metadata=$snap_token_arry['metadata'];
+                        $snap_token_metadata = is_array($snap_token_arry['metadata'] ?? null)
+                            ? $snap_token_arry['metadata']
+                            : [];
                         //Buka Snap Token
-                        $kode_transaksi=$snap_token_metadata['kode_transaksi'];
-                        $order_id=$snap_token_metadata['order_id'];
-                        $snap_token=$snap_token_metadata['snap_token'];
-                        $datetime=$snap_token_metadata['datetime'];
-                        $status=$snap_token_metadata['status'];
+                        $kode_transaksi = $snap_token_metadata['kode_transaksi'] ?? $kode_transaksi;
+                        $order_id = $snap_token_metadata['order_id'] ?? '';
+                        $snap_token = $snap_token_metadata['snap_token'] ?? '';
+                        $datetime = $snap_token_metadata['datetime'] ?? '';
+                        $status = $snap_token_metadata['status'] ?? '';
 
                         //Buka Transaksi
                         $DetailTransaksi=DetailTransaksi($url_server,$xtoken,$email_member,$id_member_login,$kode_transaksi);
                         $detail_transaksi_arry=json_decode($DetailTransaksi, true);
-                        if($detail_transaksi_arry['response']['code']!==200){
+                        $detail_response = is_array($detail_transaksi_arry) && is_array($detail_transaksi_arry['response'] ?? null)
+                            ? $detail_transaksi_arry['response']
+                            : [];
+                        if((int) ($detail_response['code'] ?? 0) !== 200){
                             echo '<div class="row">';
                             echo '  <div class="col-md-12" data-aos="fade-up" data-aos-delay="100">';
                             echo '      <div class="alert alert-danger alert-dismissible fade show" role="alert">';
                             echo '          <small>';
-                            echo '              '.$detail_transaksi_arry['response']['message'].'';
+                            echo '              '.htmlspecialchars((string) ($detail_response['message'] ?? 'Detail transaksi tidak dapat dimuat.'), ENT_QUOTES, 'UTF-8').'';
                             echo '          </small>';
                             echo '      </div>';
                             echo '  </div>';
                             echo '</div>';
                         }else{
                             //Buka Data Transaksi
-                            $metadata=$detail_transaksi_arry['metadata'];
-                            $jumlah_total=$metadata['jumlah'];
+                            $metadata = is_array($detail_transaksi_arry['metadata'] ?? null)
+                                ? $detail_transaksi_arry['metadata']
+                                : [];
+                            $jumlah_total = is_numeric($metadata['jumlah'] ?? null) ? (float) $metadata['jumlah'] : 0;
                             $jumlah_total_format='Rp ' . number_format($jumlah_total, 0, ',', '.');
 
                             //Redirect URL

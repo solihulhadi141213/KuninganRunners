@@ -1,27 +1,12 @@
-<div class="sub-page-title dark-background">
-    <!-- Interval Backgroun -->
-</div>
-<section id="service-details mt-5" class="service-details section">
+<section id="transaction-history" class="home-section section login-page" aria-labelledby="transaction-history-title">
     <div class="container mb-3">
-        <div class="row">
-            <div class="col-md-12 text-center mb-3">
-                <h4>
-                    <i class="bi bi-cart-check"></i> Riwayat Transaksi Pembelian
-                </h4>
-                <small>
-                    Berikut ini adalah halaman riwayat transaksi yang sudah anda lakukan.
-                </small>
-            </div>
+        <header class="home-section-heading">
+            <h2 id="transaction-history-title"><i class="bi bi-cart-check" aria-hidden="true"></i> Riwayat Transaksi Pembelian</h2>
+            <p>Daftar transaksi merchandise yang pernah Anda lakukan.</p>
+        </header>
+        <div class="home-section-action mb-4">
+            <a href="index.php?Page=Profil" class="home-more-link"><i class="bi bi-chevron-left" aria-hidden="true"></i> Kembali ke Profil</a>
         </div>
-        <div class="row mb-4">
-            <div class="col-md-12 text-center">
-                <a href="index.php?Page=Profil" class="btn btn-outline-dark m-3">
-                    <i class="bi bi-chevron-left"></i> Kembali Ke Profil
-                </a>
-            </div>
-        </div>
-    </div>
-    <div class="container mb-3">
         <?php
             //Sebelum Menampilkan Halaman Login, Lakukan Validasi Terhadap Session id_member_login
             //Apabila Session Tidak Ada
@@ -137,12 +122,12 @@
                                         }
                                         //Inisiasi status
                                         if($status=="Lunas"){
-                                            $LabelStatus='<code class="text text-success"><i class="bi bi-check-circle"></i> Lunas</code>';
+                                            $LabelStatus='<span class="text-success"><i class="bi bi-check-circle"></i> Lunas</span>';
                                         }else{
                                             if($status=="Menunggu"){
-                                                $LabelStatus='<code class="text text-danger"><i class="bi bi-clock"></i> Menunggu Validasi</code>';
+                                                $LabelStatus='<span class="text-danger"><i class="bi bi-clock"></i> Menunggu Validasi</span>';
                                             }else{
-                                                $LabelStatus='<code class="text text-warning"><i class="bi bi-coin"></i> Menunggu Pembayaran</code>';
+                                                $LabelStatus='<span class="text-warning"><i class="bi bi-coin"></i> Menunggu Pembayaran</span>';
                                             }
                                         }
                                         //Sensor Kode Transaksi
@@ -155,28 +140,23 @@
                                         // Tambahkan tanda bintang di depannya
                                         $kode_transaksi_terformat = "***" . $akhir;
         ?>
-                                        <div class="box_custome">
-                                            <div class="box_custome_content">
+                                        <article class="home-about-card h-auto w-100 mb-4">
+                                            <div class="w-100">
                                                 <div class="row border-1 border-bottom mb-3">
-                                                    <div class="col-md-12 mb-3">
-                                                        <b>
-                                                            <a href="index.php?Page=DetailTransaksi&kode=<?php echo "$kode_transaksi"; ?>">
-                                                                <i class="bi bi-calendar-check"></i> <?php echo "$tanggal_transaksi"; ?>
-                                                            </a>
-                                                        </b>
+                                                    <div class="col-md-12 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                                        <h3 class="mb-0"><i class="bi bi-calendar-check" aria-hidden="true"></i> <?php echo "$tanggal_transaksi"; ?></h3>
+                                                        <span class="text-secondary">Transaksi <?php echo "$kode_transaksi_terformat"; ?></span>
                                                     </div>
                                                 </div>
                                                 <div class="row mb-3">
-                                                    <div class="col-md-6">
+                                                    <div class="col-md-6 text-dark">
                                                         <div class="row">
                                                             <div class="col col-md-4">
                                                                 <small class="mobile-text">Kode Transaksi</small>
                                                             </div>
                                                             <div class="col col-md-8">
                                                                 <small class="mobile-text">
-                                                                    <code class="text text-grayish">
-                                                                        <?php echo "$kode_transaksi_terformat"; ?>
-                                                                    </code>
+                                                                     <?php echo htmlspecialchars($kode_transaksi_terformat, ENT_QUOTES, 'UTF-8'); ?>
                                                                 </small>
                                                             </div>
                                                         </div>
@@ -186,9 +166,7 @@
                                                             </div>
                                                             <div class="col col-md-8">
                                                                 <small class="mobile-text">
-                                                                    <code class="text text-grayish">
-                                                                        <?php echo "$rincian Item"; ?>
-                                                                    </code>
+                                                                     <?php echo htmlspecialchars((string) $rincian, ENT_QUOTES, 'UTF-8'); ?> Item
                                                                 </small>
                                                             </div>
                                                         </div>
@@ -198,14 +176,12 @@
                                                             </div>
                                                             <div class="col col-md-8">
                                                                 <small class="mobile-text">
-                                                                    <code class="text text-grayish">
-                                                                        <?php echo "$jumlah"; ?>
-                                                                    </code>
+                                                                     <?php echo htmlspecialchars($jumlah, ENT_QUOTES, 'UTF-8'); ?>
                                                                 </small>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="col-md-6">
+                                                    <div class="col-md-6 text-dark">
                                                         <div class="row">
                                                             <div class="col col-md-4">
                                                                 <small class="mobile-text">Pembayaran</small>
@@ -214,13 +190,9 @@
                                                                 <small class="mobile-text">
                                                                     <?php
                                                                         if(empty($payment)){
-                                                                            echo '<code class="text text-danger">';
-                                                                            echo '  Tidak Ada';
-                                                                            echo '</code>';
+                                                                            echo '<span class="text-danger">Tidak Ada</span>';
                                                                         }else{
-                                                                            echo '<code class="text text-grayish">';
-                                                                            echo '  '.$payment.' Record';
-                                                                            echo '</code>';
+                                                                            echo '<span class="text-secondary">'.htmlspecialchars((string) $payment, ENT_QUOTES, 'UTF-8').' Record</span>';
                                                                         }
                                                                     ?>
                                                                 </small>
@@ -234,13 +206,9 @@
                                                                 <small class="mobile-text">
                                                                     <?php
                                                                         if(empty($no_resi)){
-                                                                            echo '<code class="text text-danger">';
-                                                                            echo '  Tidak Ada';
-                                                                            echo '</code>';
+                                                                            echo '<span class="text-danger">Tidak Ada</span>';
                                                                         }else{
-                                                                            echo '<code class="text text-grayish">';
-                                                                            echo '  '.$no_resi.'';
-                                                                            echo '</code>';
+                                                                            echo '<span class="text-secondary">'.htmlspecialchars((string) $no_resi, ENT_QUOTES, 'UTF-8').'</span>';
                                                                         }
                                                                     ?>
                                                                 </small>
@@ -260,17 +228,13 @@
                                                 </div>
                                                 <div class="row">
                                                     <div class="col-md-12">
-                                                        <small>
-                                                            <code>
-                                                                <a href="index.php?Page=DetailTransaksi&kode=<?php echo "$kode_transaksi"; ?>">
-                                                                    Lihat Detail <i class="bi bi-three-dots"></i>
+                                                                <a class="home-more-link" href="index.php?Page=DetailTransaksi&kode=<?php echo "$kode_transaksi"; ?>">
+                                                                    Lihat Detail <i class="bi bi-chevron-right" aria-hidden="true"></i>
                                                                 </a>
-                                                            </code>
-                                                        </small>
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
+                                        </article>
         <?php
                                     }
                                 }

@@ -28,7 +28,7 @@ Project ini adalah kode warisan yang menggunakan struktur lama, kurang rapih dan
 2. Pustaka dan depedensi composer dimuat pada folder `vendor` yang sudah disediakan.
 3. Pustaka dan depedensi yang tidak diinstal melalui NPM atau composer akan disimpan pada folder `assets\lib`.
 
-## Dokumen Wajib Yang Harus Selalu Dibaca Setiap Kali Akan Melakukan Eksekusi Perintah
+## Dokumen Wajib Yang Harus Selalu Dibaca Setiap Kali Akan Melakukan Eksekusi Perintah atau melakukan perubahan pada script/code
 1. `.agentrules`      : Aturan dasar untuk AI agent.
 2. ` README.md`       : Dokumentasi Aplikasi.
 3. `.gitignore`       : Kendali Version Control.
