@@ -1,70 +1,44 @@
-<!-- Page Title -->
-<div class="sub-page-title dark-background">
-    <div class="row">
-        <div class="col-md-12 text-left" data-aos="fade-up" data-aos-delay="100"></div>
-    </div>
-</div>
-<!-- End Page Title -->
-<!-- Service Details Section -->
-<section id="service-details mt-5" class="service-details section">
+<section class="login-page section" aria-labelledby="reset-password-title">
     <div class="container">
-        <form action="javascript:void(0);" id="ProsesResetPassword">
-            <div class="row gy-5">
-                <div class="col-md-4"></div>
-                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
-                    <div class="service-box">
-                        <h4>Reset Password</h4>
-                        <div class="row mb-3">
-                            <div class="col-md-12">
-                                <label for="email_login">Alamat Email</label>
-                                <input type="email" class="form-control" name="email" id="email">
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-12">
-                                <small>
-                                    Kami akan mengirimkan tautan pada email anda untuk mulai mengubah password.
-                                </small>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-12">
-                                <img src="_Page/Pendaftaran/Captcha.php" alt="" width="100%">
-                                <a href="javascript:void(0);" id="ReloadCaptcha">
-                                    <small>
-                                        <i class="bi bi-arrow-clockwise"></i> Reload Captcha
-                                    </small>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-12">
-                                <label for="captcha">Masukan Kode Captcha</label>
-                                <input type="text" class="form-control" name="captcha" id="captcha">
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-12" id="NotifikasiResetPassword">
-                                
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-12">
-                                <button type="submit" class="button_pendaftaran" id="ButtonResetPassword">
-                                    <i class="bi bi-send"></i> Kirim Permintaan
-                                </button>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-12">
-                                <a href="index.php?Page=Login" class="button_back_to_login">
-                                    <i class="bi bi-chevron-left"></i> Ke Halaman Login
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+        <header class="login-heading">
+            <h1 id="reset-password-title">Reset Password</h1>
+            <p>Kami akan mengirimkan tautan untuk mengubah password ke email Anda.</p>
+        </header>
+
+        <form action="javascript:void(0);" id="ProsesResetPassword" class="login-form">
+            <div class="login-card">
+                <div class="login-card-heading">
+                    <span class="login-icon" aria-hidden="true"><i class="bi bi-key"></i></span>
+                    <h2>Permintaan Reset</h2>
                 </div>
-                <div class="col-md-4"></div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Alamat Email</label>
+                    <input type="email" class="form-control" name="email" id="email" autocomplete="email" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="captcha" class="form-label">Kode Captcha</label>
+                    <div class="d-flex flex-column align-items-start gap-2 mb-2">
+                        <img src="_Page/Pendaftaran/Captcha.php" alt="Gambar captcha" width="100%" class="border rounded-2">
+                        <button type="button" class="btn btn-link p-0 text-decoration-none" id="ReloadCaptcha">
+                            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Muat ulang Captcha
+                        </button>
+                    </div>
+                    <input type="text" class="form-control" name="captcha" id="captcha" autocomplete="off" required>
+                </div>
+
+                <div class="login-notification" id="NotifikasiResetPassword" aria-live="polite"></div>
+
+                <button type="submit" class="login-submit" id="ButtonResetPassword">
+                    <i class="bi bi-send" aria-hidden="true"></i> Kirim Permintaan
+                </button>
+
+                <div class="login-links">
+                    <a href="index.php?Page=Login" class="login-reset-link">
+                        <i class="bi bi-chevron-left" aria-hidden="true"></i> Kembali ke Halaman Login
+                    </a>
+                </div>
             </div>
         </form>
     </div>

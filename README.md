@@ -20,7 +20,7 @@ Halaman memerlukan backend yang dapat dijangkau dan kredensial API yang valid. B
 
 Daftar berikut mengikuti halaman yang saat ini dirutekan oleh `_Partial/RoutingPage.php`.
 
-Beranda memakai tampilan biru muda sesuai `Design/layout.png`, dengan navigasi khusus, ringkasan angka, kartu event dan merchandise, informasi komunitas, album, serta testimoni. Navigasi aktif dan hover memakai pil putih dengan teks navy agar label tetap terbaca. Parameter warna, tipografi, jarak, dan susunan komponen acuan dicatat di `Design/layout-parameters.md`. Angka ringkasan dihitung dari jumlah item pada daftar yang dikirim API summary; karena itu angka tersebut mengikuti batas daftar yang disediakan backend, bukan klaim total keseluruhan. Angka Partnership saat ini memakai jumlah tautan media sosial yang tersedia karena summary belum menyediakan daftar partnership tersendiri.
+Beranda memakai tampilan biru muda sesuai `Design/layout.png`, dengan navigasi khusus, ringkasan angka, kartu event dan merchandise, informasi komunitas, album, serta testimoni. Navigasi aktif dan hover memakai pil putih dengan teks navy agar label tetap terbaca. Parameter warna, tipografi, jarak, dan susunan komponen acuan dicatat di `Design/layout-parameters.md`. Angka ringkasan dihitung dari jumlah item pada daftar yang dikirim API summary; karena itu angka tersebut mengikuti batas daftar yang disediakan backend, bukan klaim total keseluruhan. Angka Partnership saat ini memakai jumlah tautan media sosial yang tersedia karena summary belum menyediakan daftar partnership tersendiri. Daftar album memakai pagination API dan menampilkan status kosong atau kesalahan dengan tampilan galeri yang konsisten.
 
 Daftar event, merchandise, album, dan testimoni beranda memakai pagination Swiper yang berada langsung setelah kartu dan memiliki target terpisah untuk tiap slider. Swiper diinisialisasi setelah markup tersedia; jarak pagination beranda ditetapkan satu kali di CSS. Tiga kartu terlihat sekaligus pada desktop dan jumlahnya menyesuaikan layar lebih kecil. Lebar tiap slide hanya dihitung oleh Swiper; rasio gambar menentukan tinggi kartu agar kelas kolom Bootstrap tidak memperkecil slide berulang kali dan gambar intrinsik tidak memanjangkan kartu. Poster event diambil dari endpoint detail backend hanya ketika slide tersebut terlihat dan dikirim ke browser sebagai data gambar; kartu merch memakai gambar dan harga dari summary. Bagian About Us memakai grid tiga kolom eksplisit pada desktop; panel Sejarah menampilkan ringkasan Tentang Kami langsung. Navigasi cepat dirender oleh `index.php` untuk seluruh rute, menempel di bawah viewport, dan pintasan event/merchandise/home membuka section beranda. Layout memakai body setinggi minimum viewport, konten utama mengisi ruang tersisa, dan footer berada setelah konten. Preloader tampil sejak awal markup dan dihapus saat event `load`, tanpa timer tambahan.
 
@@ -34,6 +34,20 @@ Daftar event, merchandise, album, dan testimoni beranda memakai pagination Swipe
 | Merchandise dan transaksi | Daftar/detail merchandise, keranjang, riwayat transaksi, dan detail transaksi |
 
 Operasi seperti pengambilan data, autentikasi, pendaftaran, dan transaksi dijalankan melalui backend API. Frontend tidak menyimpan transaksi ke database lokal.
+Unggah berkas assessment event dan foto profil memeriksa status unggah serta isi file sebelum data dikirim ke backend.
+Komentar testimoni pada beranda dimuat saat modal dibuka dan ditampilkan sebagai teks yang sudah di-escape.
+Penghapusan peserta event menampilkan pesan yang jelas untuk kegagalan koneksi, respons kosong, dan penolakan backend.
+Perhitungan subtotal keranjang memeriksa format item sebelum menjumlahkan kuantitas dan tetap menampilkan nilai dalam format Rupiah.
+Pilihan alamat profil dimuat bertingkat dari provinsi ke kabupaten, kecamatan, dan desa; label maupun ID pilihan diproses sebelum dirender.
+Detail profil menampilkan informasi akun dan ringkasan aktivitas dengan nilai yang di-escape sebelum dirender.
+Form pendaftaran dan edit keranjang memvalidasi nilai sebelum digunakan; pilihan alamat pendaftaran hanya merender ID dan nama lokasi yang valid.
+Pendaftaran peserta event memeriksa skema assessment sebelum mengirim jawaban, dan checkout memeriksa daftar item keranjang sebelum membuat transaksi.
+Riwayat transaksi menggunakan pesan dari respons riwayat, pesan AJAX pembatalan ditampilkan sebagai teks, dan data konfigurasi/token pembayaran di-encode sesuai konteks output.
+Pencarian alamat dan pilihan ongkir memeriksa struktur data backend serta meng-escape label dan nilai sebelum ditampilkan.
+Gambar CAPTCHA menggunakan kode acak yang aman dan header tanpa cache agar gambar yang dimuat sesuai dengan kode validasi sesi. Tombol muat ulang meminta gambar terbaru dan skrip reset password menggunakan versi file agar perubahan handler tidak tertahan cache browser.
+Halaman reset password memakai heading, jarak header, dan kartu form yang mengikuti tampilan halaman login dan beranda.
+Proses permintaan reset password memeriksa struktur respons backend sebelum membaca kode status dan pesan.
+Daftar video memvalidasi respons backend dan meng-escape nilai tampilan, sementara detail mempertahankan iframe embed yang diberikan backend.
 
 ### Rute halaman
 
@@ -55,7 +69,7 @@ Contoh URL: `index.php?Page=Galeri`.
 
 ## Requirements
 
-- PHP **8.0 atau lebih baru** untuk web server dan CLI. Kode installer menggunakan sintaks `catch` PHP 8.
+- PHP **8.5** untuk web server dan CLI.
 - Ekstensi PHP **cURL** untuk komunikasi dengan backend API, serta session PHP yang aktif.
 - Composer 2.x untuk memasang `vlucas/phpdotenv`.
 - Node.js dan npm 9 atau lebih baru; `package-lock.json` memakai lockfile versi 3 dan installer menjalankan `npm ci`.

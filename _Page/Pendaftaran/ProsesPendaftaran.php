@@ -234,18 +234,30 @@
                                     $val_email ="";
                                 }else{
                                     $arry = json_decode($response, true);
-                                    if ($arry['response']['code'] !== 200) {
+                                    $jsonError = json_last_error();
+                                    $apiStatus = is_array($arry['response'] ?? null) ? $arry['response'] : [];
+                                    if (!is_array($arry) || !isset($apiStatus['code'])) {
                                         $val_email ="";
-                                        $message =$arry['response']['message'];
-                                        $code =201; 
+                                        $responseDetail = htmlspecialchars(trim((string) $response), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                                        $message = 'Respons server tidak valid'
+                                            . ($jsonError !== JSON_ERROR_NONE ? ' (' . json_last_error_msg() . ')' : ' (field response.code tidak ditemukan)')
+                                            . '. Isi respons: ' . ($responseDetail !== '' ? $responseDetail : '[respons kosong]');
+                                        $code = 201;
+                                    } elseif ((int) $apiStatus['code'] !== 200) {
+                                        $val_email ="";
+                                        $message = is_scalar($apiStatus['message'] ?? null)
+                                            ? (string) $apiStatus['message']
+                                            : 'Pendaftaran tidak berhasil.';
+                                        $code =201;
                                     }else{
                                         $val_email =$email;
-                                        $message=$arry['response']['message'];
-                                        $code =$arry['response']['code'];
+                                        $message = is_scalar($apiStatus['message'] ?? null)
+                                            ? (string) $apiStatus['message']
+                                            : 'Pendaftaran berhasil.';
+                                        $code = (int) $apiStatus['code'];
                                     }
                                 }
                             }
-                            curl_close($curl);
                         }
                     }
                 }

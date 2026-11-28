@@ -1,75 +1,61 @@
 <?php
+// Menyiapkan sesi, konfigurasi, dan helper daftar desa pendaftaran.
+if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
-    include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-    //Apabila id_kecamatan tidak ada
-    if(empty($_POST['id_kecamatan'])){
-        echo '<option value="">Pilih</option>';
-    }else{
-        $id_kecamatan=$_POST['id_kecamatan'];
-        //Apabila Session Datetime expired tidak ada
-        if(empty($_SESSION['datetime_expired'])){
-            // Apabila Session X token tidak ada
-            $response=GenerateXtoken($url_server,$user_key_server,$password_server);
-            $arry_res = json_decode($response, true);
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                $xtoken ="";
-                $datetime_expired ="";
-            }else{
-                if($arry_res['response']['code']!==200) {
-                    $xtoken ="";
-                    $datetime_expired ="";
-                }else{
-                    $metadata = $arry_res['metadata'];
-                    $datetime_expired = $metadata['datetime_expired'];
-                    $xtoken = $metadata['x-token'];
-                }
-            }
-        }else{
-            //Cek Apakah xtoken expired
-            if(date('Y-m-d H:i:s')<$_SESSION['datetime_expired']){
-                //Apabila Masih Aktif Maka Buka Dari Session
-                $xtoken=$_SESSION['xtoken'];
-                $datetime_expired=$_SESSION['datetime_expired'];
-            }else{
-                //Apabila sudah Expired
-                $response=GenerateXtoken($url_server,$user_key_server,$password_server);
-                $arry_res = json_decode($response, true);
-                if (json_last_error() !== JSON_ERROR_NONE) {
-                    $xtoken ="";
-                    $datetime_expired ="";
-                }else{
-                    if($arry_res['response']['code']!==200) {
-                        $xtoken ="";
-                        $datetime_expired ="";
-                    }else{
-                        $metadata = $arry_res['metadata'];
-                        $datetime_expired = $metadata['datetime_expired'];
-                        $xtoken = $metadata['x-token'];
-                    }
-                }
-            }
-        }
-        if(empty($xtoken)){
-            echo '<option value="">Pilih</option>';
-        }else{
-            //Buat Session
-            $_SESSION['datetime_expired'] = $datetime_expired;
-            $_SESSION['xtoken'] = $xtoken;
-            //Buka Data
-            $ListDesa=ListDesa($url_server,$xtoken,$id_kecamatan);
-            $array_list_desa= json_decode($ListDesa, true);
-            if($array_list_desa['response']['code']!==200) {
-                echo '<option value="">Pilih</option>';
-            }else{
-                echo '<option value="">Pilih</option>';
-                $desa = $array_list_desa['metadata'];
-                foreach($desa as $list_desa){
-                    $id_desa=$list_desa['id_desa'];
-                    $desa=$list_desa['desa'];
-                    echo '<option value="'.$id_desa.'">'.$desa.'</option>';
-                }
-            }
-        }
+}
+include '../../_Config/Connection.php';
+include '../../_Config/GlobalFunction.php';
+
+// Memastikan ID kecamatan valid sebelum meminta data lokasi.
+$districtInput = $_POST['id_kecamatan'] ?? '';
+if (!is_scalar($districtInput) || trim((string) $districtInput) === '') {
+    echo '<option value="">Pilih</option>';
+    exit;
+}
+$districtId = validateAndSanitizeInput((string) $districtInput);
+
+// Memakai token sesi aktif atau meminta token baru.
+$token = '';
+$tokenExpiry = '';
+$sessionToken = $_SESSION['xtoken'] ?? '';
+$sessionExpiry = $_SESSION['datetime_expired'] ?? '';
+if (is_scalar($sessionToken) && is_scalar($sessionExpiry)
+    && (string) $sessionToken !== '' && (string) $sessionExpiry > date('Y-m-d H:i:s')) {
+    $token = (string) $sessionToken;
+    $tokenExpiry = (string) $sessionExpiry;
+} else {
+    $tokenRaw = GenerateXtoken($url_server, $user_key_server, $password_server);
+    $tokenResponse = is_string($tokenRaw) ? json_decode($tokenRaw, true) : null;
+    $tokenStatus = is_array($tokenResponse['response'] ?? null) ? $tokenResponse['response'] : [];
+    $tokenMetadata = is_array($tokenResponse['metadata'] ?? null) ? $tokenResponse['metadata'] : [];
+    if (is_array($tokenResponse) && (int) ($tokenStatus['code'] ?? 0) === 200) {
+        $token = is_scalar($tokenMetadata['x-token'] ?? null) ? (string) $tokenMetadata['x-token'] : '';
+        $tokenExpiry = is_scalar($tokenMetadata['datetime_expired'] ?? null)
+            ? (string) $tokenMetadata['datetime_expired']
+            : '';
     }
+}
+
+echo '<option value="">Pilih</option>';
+if ($token === '') {
+    exit;
+}
+$_SESSION['xtoken'] = $token;
+$_SESSION['datetime_expired'] = $tokenExpiry;
+
+// Memvalidasi respons API dan merender pilihan dengan nilai yang di-escape.
+$villageRaw = ListDesa($url_server, $token, $districtId);
+$villageResponse = is_string($villageRaw) ? json_decode($villageRaw, true) : null;
+$villageStatus = is_array($villageResponse['response'] ?? null) ? $villageResponse['response'] : [];
+$villageList = is_array($villageResponse) && (int) ($villageStatus['code'] ?? 0) === 200
+    && is_array($villageResponse['metadata'] ?? null) ? $villageResponse['metadata'] : [];
+foreach ($villageList as $village) {
+    if (!is_array($village) || !is_scalar($village['id_desa'] ?? null)
+        || !is_scalar($village['desa'] ?? null)) {
+        continue;
+    }
+    $villageId = htmlspecialchars((string) $village['id_desa'], ENT_QUOTES, 'UTF-8');
+    $villageName = htmlspecialchars((string) $village['desa'], ENT_QUOTES, 'UTF-8');
+    echo '<option value="' . $villageId . '">' . $villageName . '</option>';
+}
 ?>

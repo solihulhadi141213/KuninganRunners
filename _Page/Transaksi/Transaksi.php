@@ -10,7 +10,7 @@
         <?php
             //Sebelum Menampilkan Halaman Login, Lakukan Validasi Terhadap Session id_member_login
             //Apabila Session Tidak Ada
-            if(empty($_SESSION['id_member_login'])&&empty($_SESSION['id_member_login'])){
+            if (empty($_SESSION['id_member_login']) || empty($_SESSION['login_expired'])) {
                 $_SESSION['url_back']="index.php?Page=RiwayatTransaksi";
                 include "_Page/Profil/no_access_member.php";
             }else{
@@ -64,15 +64,21 @@
                             $email=$metadata_member['email'];
                             //Apabila Berhasil Tampilkan Riwayat Transaksi
                             $DataRiwayatTransaksi=DataRiwayatTransaksi($url_server,$xtoken,$email_member,$id_member_login);
-                            $riwayat_transaksi_arry=json_decode($DataRiwayatTransaksi, true);
-                            if($riwayat_transaksi_arry['response']['code']!==200){
+                            $riwayat_transaksi_arry = is_string($DataRiwayatTransaksi)
+                                ? json_decode($DataRiwayatTransaksi, true)
+                                : null;
+                            $riwayatStatus = is_array($riwayat_transaksi_arry['response'] ?? null)
+                                ? $riwayat_transaksi_arry['response']
+                                : [];
+                            if (!is_array($riwayat_transaksi_arry) || (int) ($riwayatStatus['code'] ?? 0) !== 200) {
+                                $riwayatError = htmlspecialchars((string) ($riwayatStatus['message'] ?? 'Riwayat transaksi tidak dapat dimuat.'), ENT_QUOTES, 'UTF-8');
                                 echo '      <div class="row">';
                                 echo '          <div class="col-md-4"></div>';
                                 echo '              <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">';
                                 echo '                  <div class="service-box">';
                                 echo '                      <div class="alert alert-danger alert-dismissible fade show" role="alert">';
                                 echo '                          <small>';
-                                echo '                              '.$response['response']['message'].'';
+                                echo '                              '.$riwayatError;
                                 echo '                          </small>';
                                 echo '                      </div>';
                                 echo '                  </div>';
@@ -80,7 +86,9 @@
                                 echo '          <div class="col-md-4"></div>';
                                 echo '      </div>';
                             }else{
-                                $metadata=$riwayat_transaksi_arry['metadata'];
+                                $metadata = is_array($riwayat_transaksi_arry['metadata'] ?? null)
+                                    ? $riwayat_transaksi_arry['metadata']
+                                    : [];
                                 if(empty(count($metadata))){
                                     echo '<div class="row">';
                                     echo '  <div class="col-md-12" data-aos="fade-up" data-aos-delay="100">';

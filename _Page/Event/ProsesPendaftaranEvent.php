@@ -105,10 +105,11 @@
                         $code =201; 
                     }else{
                         // Bersihkan Variabel Sebelum Dikirim
-                        $id_event = validateAndSanitizeInput($_POST['id_event']);
-                        $email =$_SESSION['email'];
-                        $id_member_login =$_SESSION['id_member_login'];
+                        $id_event          = validateAndSanitizeInput($_POST['id_event']);
+                        $email             = $_SESSION['email'];
+                        $id_member_login   = $_SESSION['id_member_login'];
                         $id_event_kategori = validateAndSanitizeInput($_POST['id_event_kategori']);
+                        
                         //Persiapan Mengirim Data Ke Server
                         $curl = curl_init();
                         curl_setopt_array($curl, array(
@@ -121,9 +122,9 @@
                             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                             CURLOPT_CUSTOMREQUEST => 'POST',
                             CURLOPT_POSTFIELDS => json_encode(array(
-                                "email" => $email,
-                                "id_member_login" => $id_member_login,
-                                "id_event" => $id_event,
+                                "email"             => $email,
+                                "id_member_login"   => $id_member_login,
+                                "id_event"          => $id_event,
                                 "id_event_kategori" => $id_event_kategori
                             )),
                             CURLOPT_HTTPHEADER => array(
@@ -151,14 +152,13 @@
                                     $message =$arry['response']['message'];
                                     $code =201; 
                                 }else{
-                                    $_SESSION['notifikasi_proses']="Pendaftaran Event Berhasil!";
-                                    $message=$arry['response']['message'];
-                                    $code =$arry['response']['code'];
-                                    $id_event_peserta =$arry['metadata']['id_event_peserta'];
+                                    $_SESSION['notifikasi_proses'] = "Pendaftaran Event Berhasil!";
+                                    $message                       = $arry['response']['message'];
+                                    $code                          = $arry['response']['code'];
+                                    $id_event_peserta              = $arry['metadata']['id_event_peserta'];
                                 }
                             }
                         }
-                        curl_close($curl);
                     }
                 }
             }

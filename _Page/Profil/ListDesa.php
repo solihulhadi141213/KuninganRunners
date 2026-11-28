@@ -1,84 +1,74 @@
 <?php
+// Menyiapkan sesi, konfigurasi, dan helper untuk daftar desa pada formulir profil.
+if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
-    include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-    //Apabila id_kecamatan tidak ada
-    if(empty($_POST['id_kecamatan'])){
-        echo '<option value="">Pilih</option>';
-    }else{
-        if(empty($_POST['GetDesa'])){
-            echo '<option value="">Pilih</option>';
-        }else{
-            $GetDesa=$_POST['GetDesa'];
-            $id_kecamatan=$_POST['id_kecamatan'];
-            //Apabila Session Datetime expired tidak ada
-            if(empty($_SESSION['datetime_expired'])){
-                // Apabila Session X token tidak ada
-                $response=GenerateXtoken($url_server,$user_key_server,$password_server);
-                $arry_res = json_decode($response, true);
-                if (json_last_error() !== JSON_ERROR_NONE) {
-                    $xtoken ="";
-                    $datetime_expired ="";
-                }else{
-                    if($arry_res['response']['code']!==200) {
-                        $xtoken ="";
-                        $datetime_expired ="";
-                    }else{
-                        $metadata = $arry_res['metadata'];
-                        $datetime_expired = $metadata['datetime_expired'];
-                        $xtoken = $metadata['x-token'];
-                    }
-                }
-            }else{
-                //Cek Apakah xtoken expired
-                if(date('Y-m-d H:i:s')<$_SESSION['datetime_expired']){
-                    //Apabila Masih Aktif Maka Buka Dari Session
-                    $xtoken=$_SESSION['xtoken'];
-                    $datetime_expired=$_SESSION['datetime_expired'];
-                }else{
-                    //Apabila sudah Expired
-                    $response=GenerateXtoken($url_server,$user_key_server,$password_server);
-                    $arry_res = json_decode($response, true);
-                    if (json_last_error() !== JSON_ERROR_NONE) {
-                        $xtoken ="";
-                        $datetime_expired ="";
-                    }else{
-                        if($arry_res['response']['code']!==200) {
-                            $xtoken ="";
-                            $datetime_expired ="";
-                        }else{
-                            $metadata = $arry_res['metadata'];
-                            $datetime_expired = $metadata['datetime_expired'];
-                            $xtoken = $metadata['x-token'];
-                        }
-                    }
-                }
-            }
-            if(empty($xtoken)){
-                echo '<option value="">Pilih</option>';
-            }else{
-                //Buat Session
-                $_SESSION['datetime_expired'] = $datetime_expired;
-                $_SESSION['xtoken'] = $xtoken;
-                //Buka Data
-                $ListDesa=ListDesa($url_server,$xtoken,$id_kecamatan);
-                $array_list_desa= json_decode($ListDesa, true);
-                if($array_list_desa['response']['code']!==200) {
-                    echo '<option value="">Pilih</option>';
-                }else{
-                    echo '<option value="">Pilih</option>';
-                    $desa = $array_list_desa['metadata'];
-                    foreach($desa as $list_desa){
-                        $id_desa=$list_desa['id_desa'];
-                        $desa=$list_desa['desa'];
-                        if($GetDesa==$desa){
-                            echo '<option selected value="'.$id_desa.'">'.$desa.'</option>';
-                        }else{
-                            echo '<option value="'.$id_desa.'">'.$desa.'</option>';
-                        }
-                    }
-                }
-            }
-        }
+}
+include '../../_Config/Connection.php';
+include '../../_Config/GlobalFunction.php';
+
+// Memastikan ID kecamatan berbentuk skalar sebelum dipakai untuk meminta data backend.
+$districtInput = $_POST['id_kecamatan'] ?? '';
+if (!is_scalar($districtInput) || trim((string) $districtInput) === '') {
+    echo '<option value="">Pilih</option>';
+    exit;
+}
+$districtId = validateAndSanitizeInput((string) $districtInput);
+$selectedVillageRaw = $_POST['GetDesa'] ?? '';
+$selectedVillage = is_scalar($selectedVillageRaw) ? (string) $selectedVillageRaw : '';
+
+// Memakai token sesi yang aktif atau meminta token baru bila perlu.
+$sessionToken = $_SESSION['xtoken'] ?? '';
+$sessionExpiry = $_SESSION['datetime_expired'] ?? '';
+$token = '';
+$tokenExpiry = '';
+if (is_scalar($sessionToken)
+    && is_scalar($sessionExpiry)
+    && (string) $sessionToken !== ''
+    && (string) $sessionExpiry > date('Y-m-d H:i:s')) {
+    $token = (string) $sessionToken;
+    $tokenExpiry = (string) $sessionExpiry;
+} else {
+    $tokenResponseRaw = GenerateXtoken($url_server, $user_key_server, $password_server);
+    $tokenResponse = is_string($tokenResponseRaw) ? json_decode($tokenResponseRaw, true) : null;
+    $tokenStatus = is_array($tokenResponse['response'] ?? null) ? $tokenResponse['response'] : [];
+    $tokenMetadata = is_array($tokenResponse['metadata'] ?? null) ? $tokenResponse['metadata'] : [];
+    if (is_array($tokenResponse) && (int) ($tokenStatus['code'] ?? 0) === 200) {
+        $token = is_scalar($tokenMetadata['x-token'] ?? null) ? (string) $tokenMetadata['x-token'] : '';
+        $tokenExpiry = is_scalar($tokenMetadata['datetime_expired'] ?? null)
+            ? (string) $tokenMetadata['datetime_expired']
+            : '';
     }
+}
+
+echo '<option value="">Pilih</option>';
+if ($token === '') {
+    exit;
+}
+
+// Menyimpan token yang dipakai dan meminta data desa dari backend.
+$_SESSION['xtoken'] = $token;
+$_SESSION['datetime_expired'] = $tokenExpiry;
+$villageResponseRaw = ListDesa($url_server, $token, $districtId);
+$villageResponse = is_string($villageResponseRaw) ? json_decode($villageResponseRaw, true) : null;
+$villageStatus = is_array($villageResponse['response'] ?? null) ? $villageResponse['response'] : [];
+$villageList = (is_array($villageResponse) && (int) ($villageStatus['code'] ?? 0) === 200
+    && is_array($villageResponse['metadata'] ?? null))
+    ? $villageResponse['metadata']
+    : [];
+
+// Merender pilihan desa dengan ID dan label yang sudah di-escape.
+foreach ($villageList as $villageItem) {
+    if (!is_array($villageItem)) {
+        continue;
+    }
+    $villageIdRaw = $villageItem['id_desa'] ?? '';
+    $villageNameRaw = $villageItem['desa'] ?? '';
+    if (!is_scalar($villageIdRaw) || !is_scalar($villageNameRaw)) {
+        continue;
+    }
+    $villageId = htmlspecialchars((string) $villageIdRaw, ENT_QUOTES, 'UTF-8');
+    $villageName = htmlspecialchars((string) $villageNameRaw, ENT_QUOTES, 'UTF-8');
+    $selectedAttribute = $selectedVillage === (string) $villageNameRaw ? ' selected' : '';
+    echo '<option' . $selectedAttribute . ' value="' . $villageId . '">' . $villageName . '</option>';
+}
 ?>

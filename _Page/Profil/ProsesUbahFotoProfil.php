@@ -59,7 +59,11 @@
         $_SESSION['datetime_expired'] = $datetime_expired;
         $_SESSION['xtoken'] = $xtoken;
         // Validasi data input tidak boleh kosong
-        if(empty($_FILES['foto']['name'])){
+        // Memvalidasi bahwa browser benar-benar mengirim file foto.
+        $uploadedPhoto = $_FILES['foto'] ?? null;
+        if (!is_array($uploadedPhoto)
+            || (int) ($uploadedPhoto['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
+            || empty($uploadedPhoto['tmp_name'])) {
             $ValidasiKelengkapanData="File foto tidak boleh kosong";
         }else{
             $ValidasiKelengkapanData="Valid";
@@ -70,10 +74,11 @@
         }else{
             //Validasi tipe dan ukuran file
             $max_size=5 * 1024 * 1024;
-            $ukuran_gambar = $_FILES['foto']['size']; 
-            $tipe_gambar = $_FILES['foto']['type']; 
-            $tmp_gambar = $_FILES['foto']['tmp_name'];
-            if($tipe_gambar == "image/jpeg"||$tipe_gambar == "image/jpg"||$tipe_gambar == "image/gif"||$tipe_gambar == "image/png"){
+            $ukuran_gambar = is_numeric($uploadedPhoto['size'] ?? null) ? (int) $uploadedPhoto['size'] : 0;
+            $tmp_gambar = is_scalar($uploadedPhoto['tmp_name'] ?? null) ? (string) $uploadedPhoto['tmp_name'] : '';
+            $imageInfo = $tmp_gambar !== '' && is_uploaded_file($tmp_gambar) ? @getimagesize($tmp_gambar) : false;
+            $tipe_gambar = is_array($imageInfo) ? (string) ($imageInfo['mime'] ?? '') : '';
+            if(in_array($tipe_gambar, ["image/jpeg", "image/gif", "image/png"], true)){
                 if($ukuran_gambar<$max_size){
                     $ValidasiFile="Valid";
                 }else{
@@ -101,56 +106,60 @@
                     $message =$ValidasiSessionMember;
                     $code =201; 
                 }else{
-                    // Mengambil konten file dan mengonversinya ke base64
-                    $gambar_base64 = base64_encode(file_get_contents($tmp_gambar));
-                    //Persiapan Mengirim Data Ke Server
-                    $curl = curl_init();
-                    curl_setopt_array($curl, array(
-                        CURLOPT_URL => $url_server . '/_Api/Member/EditFoto.php',
-                        CURLOPT_RETURNTRANSFER => true,
-                        CURLOPT_ENCODING => '',
-                        CURLOPT_MAXREDIRS => 10,
-                        CURLOPT_TIMEOUT => 0,
-                        CURLOPT_FOLLOWLOCATION => true,
-                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                        CURLOPT_CUSTOMREQUEST => 'POST',
-                        CURLOPT_POSTFIELDS => json_encode(array(
-                            "email" => $_SESSION['email'],
-                            "id_member_login" => $_SESSION['id_member_login'],
-                            "base64" => $gambar_base64
-                        )),
-                        CURLOPT_HTTPHEADER => array(
-                            'x-token: ' . $xtoken,
-                            'Content-Type: application/json'
-                        ),
-                    ));
+                    // Mengambil isi foto sebelum encoding agar kegagalan baca tidak menimbulkan TypeError.
+                    $photoContents = @file_get_contents($tmp_gambar);
+                    if (!is_string($photoContents)) {
+                        $message = "File foto tidak dapat dibaca.";
+                        $code = 201;
+                    } else {
+                        $gambar_base64 = base64_encode($photoContents);
+                        // Mengirim foto profil yang telah dienkode ke backend.
+                        $curl = curl_init();
+                        curl_setopt_array($curl, array(
+                            CURLOPT_URL => $url_server . '/_Api/Member/EditFoto.php',
+                            CURLOPT_RETURNTRANSFER => true,
+                            CURLOPT_ENCODING => '',
+                            CURLOPT_MAXREDIRS => 10,
+                            CURLOPT_TIMEOUT => 0,
+                            CURLOPT_FOLLOWLOCATION => true,
+                            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                            CURLOPT_CUSTOMREQUEST => 'POST',
+                            CURLOPT_POSTFIELDS => json_encode(array(
+                                "email" => $_SESSION['email'],
+                                "id_member_login" => $_SESSION['id_member_login'],
+                                "base64" => $gambar_base64
+                            )),
+                            CURLOPT_HTTPHEADER => array(
+                                'x-token: ' . $xtoken,
+                                'Content-Type: application/json'
+                            ),
+                        ));
 
-                    // Tambahkan opsi ini jika Anda ingin menonaktifkan verifikasi SSL
-                    curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
-                    curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
-                    $response = curl_exec($curl);
-                    //Konmdisi Response Error
-                    if (curl_errno($curl)) {
-                        $error_msg = curl_error($curl);
-                        $message =$error_msg;
-                        $code =201; 
-                    }else{
-                        //Apabila Tidak Ada Response
-                        if (empty($response)) {
-                            $message ="Tidak Ada Response Apapun";
-                            $code =201; 
+                        // Mengirim permintaan foto sesuai konfigurasi transport proyek.
+                        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
+                        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
+                        $response = curl_exec($curl);
+                        // Menangani kegagalan koneksi, respons kosong, dan respons backend.
+                        if (curl_errno($curl)) {
+                            $error_msg = curl_error($curl);
+                            $message = $error_msg;
+                            $code = 201;
                         }else{
-                            $arry = json_decode($response, true);
-                            $apiResponse = is_array($arry['response'] ?? null) ? $arry['response'] : [];
-                            //Apabila Response Kode Bukan 200
-                            if ((int) ($apiResponse['code'] ?? 0) !== 200) {
-                                $message = $apiResponse['message'] ?? 'Respons server tidak valid saat mengubah foto profil. Reponse : '.$response.'';
-                                $code =201; 
+                            if (empty($response)) {
+                                $message = "Tidak Ada Response Apapun";
+                                $code = 201;
                             }else{
-                                //Apabila Berhasil
-                                $_SESSION['notifikasi_proses']="Ubah Foto Profil Berhasil!";
-                                $message = $apiResponse['message'] ?? 'Foto profil berhasil diperbarui.';
-                                $code = (int) $apiResponse['code'];
+                                $arry = json_decode($response, true);
+                                $apiResponse = is_array($arry['response'] ?? null) ? $arry['response'] : [];
+                                if ((int) ($apiResponse['code'] ?? 0) !== 200) {
+                                    $message = $apiResponse['message'] ?? 'Respons server tidak valid saat mengubah foto profil. Reponse : '.$response.'';
+                                    $code = 201;
+                                }else{
+                                    // Menyimpan notifikasi dan kode respons sukses seperti alur sebelumnya.
+                                    $_SESSION['notifikasi_proses'] = "Ubah Foto Profil Berhasil!";
+                                    $message = $apiResponse['message'] ?? 'Foto profil berhasil diperbarui.';
+                                    $code = (int) $apiResponse['code'];
+                                }
                             }
                         }
                     }

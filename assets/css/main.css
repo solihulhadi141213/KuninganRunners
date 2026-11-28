@@ -587,7 +587,7 @@ h6 {
   right: 15px;
   bottom: -15px;
   z-index: 99999;
-  background-color: var(--accent-color);
+  background-color: #4579e9;
   width: 44px;
   height: 44px;
   border-radius: 50px;
@@ -601,7 +601,7 @@ h6 {
 }
 
 .scroll-top:hover {
-  background-color: color-mix(in srgb, var(--accent-color), transparent 20%);
+  background-color: color-mix(in srgb, #4579e9, transparent 20%);
   color: var(--contrast-color);
 }
 
@@ -2705,11 +2705,11 @@ section,
   font-size: 18pt;
 }
 .button_more {
-  border: 2px solid orange; /* Garis pinggir oranye */
+  border: 2px solid #4579e9; /* Garis pinggir biru */
   border-radius: 50px; /* Membuat sudut membulat */
   padding: 10px 20px; /* Spasi dalam tombol */
   background-color: transparent; /* Latar belakang transparan */
-  color: orange; /* Warna teks */
+  color: #4579e9; /* Warna teks biru */
   cursor: pointer; /* Menampilkan pointer saat di-hover */
   text-align: center; /* Teks rata tengah */
   font-size: 16px; /* Ukuran teks */
@@ -2719,10 +2719,10 @@ section,
 .button_batal {
   display: block; /* Lebar penuh */
   width: 100%; /* Sesuaikan lebar dengan kontainer */
-  border: 2px solid rgb(255, 51, 0);
+  border: 2px solid #4579e9;
   border-radius: 12px;
   padding: 10px 20px;
-  background-color: rgb(235, 99, 9); /* Warna awal oranye */
+  background-color: #4579e9; /* Warna awal biru */
   color: white; /* Warna teks putih */
   cursor: pointer;
   text-align: center;
@@ -2731,12 +2731,12 @@ section,
 }
 
 .button_batal:hover {
-  background-color: #ffad99; /* Warna lebih muda saat di-hover */
-  color: rgb(255, 0, 0); /* Teks oranye saat di-hover */
+  background-color: #a9c0f4; /* Warna biru muda saat di-hover */
+  color: #4579e9; /* Teks biru saat di-hover */
 }
 
 .button_more:hover {
-  background-color: orange; /* Latar belakang oranye saat di-hover */
+  background-color: #4579e9; /* Latar belakang biru saat di-hover */
   color: white; /* Warna teks putih saat di-hover */
 }
 /* Beranda: warna, tipografi, dan struktur utama sesuai layout acuan. */
@@ -2757,10 +2757,10 @@ section,
 .home-layout.scrolled .header,
 .home-header,
 .scrolled .home-header {
-  --background-color: #102542;
+  --background-color: #a9c9ff;
   --nav-hover-color: #fff;
   padding: 14px 0;
-  background: #102542;
+  background: #a9c9ff;
   box-shadow: 0 3px 6px rgba(16, 37, 66, .4);
 }
 
@@ -3308,6 +3308,90 @@ section,
   line-height: 1.3;
 }
 
+.event-detail-card-heading {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.event-detail-card-heading h3 {
+  margin: 0;
+}
+
+.event-detail-poster-link {
+  display: block;
+  overflow: hidden;
+  border-radius: 18px;
+  cursor: zoom-in;
+}
+
+.event-detail-poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.event-detail-info-box {
+  padding: 16px;
+  border: 1px solid #d7e2f4;
+  border-radius: 14px;
+  background: #f5f8fe;
+}
+
+.event-detail-info-box > span {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.event-detail-subheading {
+  margin: 0 0 12px;
+  color: #102542;
+  font-size: 18px;
+}
+
+.event-detail-content-box {
+  height: 100%;
+  padding: 18px;
+  border: 1px solid #d7e2f4;
+  border-radius: 14px;
+  background: #f5f8fe;
+}
+
+.event-detail-description-content {
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 8px;
+  overflow-wrap: anywhere;
+}
+
+.event-detail-categories-box .event-category-list {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid #b8c9e3;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.event-detail-categories-box .event-category-item {
+  border-color: #c6d4e8;
+  background: #fff;
+}
+
+.event-category-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.event-category-fee {
+  flex: 0 0 auto;
+  color: #4579e9;
+  font-weight: 700;
+  text-align: right;
+}
+
 .home-faq-list {
   max-height: 370px;
   overflow-y: auto;
@@ -3528,13 +3612,13 @@ section,
   gap: 4px;
   padding: 12px 18px;
   border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(16, 37, 66, .08);
+  background: #a9c9ff;
+  box-shadow: none;
 }
 
 .home-quick-nav a {
   min-width: 0;
-  height: 66px;
+  height: 84px;
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
@@ -3544,7 +3628,7 @@ section,
   border-radius: 18px;
   background: transparent;
   box-shadow: none;
-  color: #111;
+  color: #fff;
   text-decoration: none;
   transition: transform 180ms ease, color 180ms ease, box-shadow 180ms ease;
 }
@@ -3559,23 +3643,19 @@ section,
   line-height: 1.15;
 }
 
-.home-quick-nav a:hover,
-.home-quick-nav a.active {
-  color: var(--home-blue);
-}
-
-.home-quick-nav a:hover {
-  transform: translateY(-1px);
+.home-quick-nav a:hover:not(.active) {
+  color: #fff;
 }
 
 .home-quick-nav a.active {
   background: #fff;
-  box-shadow: 0 3px 5px rgba(0, 0, 0, .24);
+  border-radius: 999px;
+  box-shadow: 0 3px 6px rgba(16, 37, 66, .35);
   color: #111;
 }
 
 .home-quick-nav a.active:hover {
-  transform: translateY(-1px);
+  color: #111;
 }
 
 #footer_section {
@@ -3658,7 +3738,7 @@ section,
   }
 
   .home-quick-nav a {
-    height: 58px;
+    height: 66px;
   }
 
   .home-quick-nav a i {
@@ -3707,10 +3787,10 @@ section,
 .button_pendaftaran {
   display: block; /* Lebar penuh */
   width: 100%; /* Sesuaikan lebar dengan kontainer */
-  border: 2px solid orange;
+  border: 2px solid #4579e9;
   border-radius: 12px;
   padding: 10px 20px;
-  background-color: orange; /* Warna awal oranye */
+  background-color: #4579e9; /* Warna awal biru */
   color: white; /* Warna teks putih */
   cursor: pointer;
   text-align: center;
@@ -3719,8 +3799,8 @@ section,
 }
 
 .button_pendaftaran:hover {
-  background-color: #ffd699; /* Warna lebih muda saat di-hover */
-  color: orange; /* Teks oranye saat di-hover */
+  background-color: #a9c0f4; /* Warna biru muda saat di-hover */
+  color: #4579e9; /* Teks biru saat di-hover */
 }
 
 /* Bootstrap button styling to match accent color */
@@ -4268,6 +4348,23 @@ article.bg_utama {
   font-size: inherit;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+#event-list .home-content-card {
+  box-shadow: 0 5px 8px rgba(16, 37, 66, .12);
+  transition: none;
+}
+
+#event-list .home-content-card:hover {
+  transform: none;
+  box-shadow: 0 5px 8px rgba(16, 37, 66, .12);
+}
+
+#event-list .event-list-pagination .home-more-link {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 14px;
 }
 
 .profile-page .box_custome_header {

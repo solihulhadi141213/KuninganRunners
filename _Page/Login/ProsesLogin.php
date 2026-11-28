@@ -117,19 +117,19 @@
                         $message =$arry['response']['message'];
                         $code =201; 
                     }else{
-                        //Apabila Berhasil
-                        $message=$arry['response']['message'];
-                        $code =$arry['response']['code'];
-                        $metadata =$arry['metadata'];
-                        $id_member_login =$metadata['id_member_login'];
-                        $datetime_login =$metadata['datetime_login'];
-                        $login_expired =$metadata['datetime_expired'];
-                        $email =$metadata['email'];
-                        //Buat Session
-                        $_SESSION['id_member_login']=$id_member_login;
-                        $_SESSION['datetime_login']=$datetime_login;
-                        $_SESSION['login_expired']=$login_expired;
-                        $_SESSION['email']=$email;
+                          //Apabila Berhasil
+                        $message         = $arry['response']['message'];
+                        $code            = $arry['response']['code'];
+                        $metadata        = $arry['metadata'];
+                        $id_member_login = $metadata['id_member_login'];
+                        $datetime_login  = $metadata['datetime_login'];
+                        $login_expired   = $metadata['datetime_expired'];
+                        $email           = $metadata['email'];
+                          //Buat Session
+                        $_SESSION['id_member_login'] = $id_member_login;
+                        $_SESSION['datetime_login']  = $datetime_login;
+                        $_SESSION['login_expired']   = $login_expired;
+                        $_SESSION['email']           = $email;
                     }
                 }
             }

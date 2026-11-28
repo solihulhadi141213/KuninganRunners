@@ -61,7 +61,7 @@
         $_SESSION['xtoken'] = $xtoken;
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Validasi data input tidak boleh kosong
-            if (empty($_POST['item_keranjang'])) {
+            if (empty($_POST['item_keranjang']) || !is_array($_POST['item_keranjang'])) {
                 $ValidasiKelengkapanData="Item Keranjang tidak boleh kosong! Anda harus memilih item keranjang terlebih dulu.";
             }else{
                 if (empty($_POST['metode_pengiriman'])) {
@@ -146,9 +146,22 @@
                             //Buat Aray Item Keranjang
                             $list_keranjang=[];
                             foreach ($item_keranjang as $item_keranjang_list) {
-                                $explode=explode('|',$item_keranjang_list);
-                                $id_transaksi_keranjang=$explode[0];
-                                $list_keranjang[]=$id_transaksi_keranjang;
+                                if (!is_string($item_keranjang_list) || $item_keranjang_list === '') {
+                                    continue;
+                                }
+                                $explode = explode('|', $item_keranjang_list);
+                                if (empty($explode[0])) {
+                                    continue;
+                                }
+                                $list_keranjang[] = validateAndSanitizeInput($explode[0]);
+                            }
+                            if (empty($list_keranjang)) {
+                                echo json_encode([
+                                    'message' => 'Item keranjang tidak valid.',
+                                    'kode_transaksi' => '',
+                                    'code' => 201,
+                                ]);
+                                exit;
                             }
 
                             //Membuat Data 'pengiriman' berdasarkan metode
@@ -208,13 +221,17 @@
                                     $code =201; 
                                 }else{
                                     $arry = json_decode($response, true);
-                                    if ($arry['response']['code'] !== 200) {
-                                        $message =$arry['response']['message'];
+                                    $backendStatus = is_array($arry['response'] ?? null) ? $arry['response'] : [];
+                                    if (!is_array($arry) || (int) ($backendStatus['code'] ?? 0) !== 200) {
+                                        $message = (string) ($backendStatus['message'] ?? 'Respons server tidak valid.');
                                         $code =201; 
                                     }else{
-                                        $kode_transaksi =$arry['metadata']['kode_transaksi'];
-                                        $message=$arry['response']['message'];
-                                        $code =$arry['response']['code'];
+                                        $responseMetadata = is_array($arry['metadata'] ?? null) ? $arry['metadata'] : [];
+                                        $kode_transaksi = is_scalar($responseMetadata['kode_transaksi'] ?? null)
+                                            ? (string) $responseMetadata['kode_transaksi']
+                                            : '';
+                                        $message = (string) ($backendStatus['message'] ?? '');
+                                        $code = (int) $backendStatus['code'];
                                     }
                                 }
                             }

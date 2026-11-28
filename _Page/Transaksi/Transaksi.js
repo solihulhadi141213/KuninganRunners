@@ -66,7 +66,12 @@ $('#ProsesBatalkanTransaksi').on('submit', function (e) {
                 $('#ButtonBatalkanTransaksi').html('<i class="bi bi-check-circle"></i> Ya, Batalkan').prop('disabled', false);
             } else {
                 // Menampilkan pesan kesalahan dari server
-                $('#NotifikasiBatalkanTransaksi').html('<div class="alert alert-danger"><small><code class="text-dark">' + result.message + '</code></small></div>');
+                const message = typeof result.message === 'string' ? result.message : 'Transaksi tidak dapat dibatalkan.';
+                $('#NotifikasiBatalkanTransaksi').empty().append(
+                    $('<div>', { class: 'alert alert-danger' }).append(
+                        $('<small>', { class: 'text-muted', text: message })
+                    )
+                );
             }
         },
         error: function () {

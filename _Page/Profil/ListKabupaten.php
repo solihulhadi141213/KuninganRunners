@@ -1,84 +1,74 @@
 <?php
+// Menyiapkan sesi, konfigurasi, dan helper untuk daftar kabupaten pada formulir profil.
+if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
-    include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-    //Apabila id_propinsi tidak ada
-    if(empty($_POST['id_propinsi'])){
-        echo '<option value="">Pilih</option>';
-    }else{
-        if(empty($_POST['GetKabupaten'])){
-            echo '<option value="">Pilih</option>';
-        }else{
-            $id_propinsi=$_POST['id_propinsi'];
-            $GetKabupaten=$_POST['GetKabupaten'];
-            //Apabila Session Datetime expired tidak ada
-            if(empty($_SESSION['datetime_expired'])){
-                // Apabila Session X token tidak ada
-                $response=GenerateXtoken($url_server,$user_key_server,$password_server);
-                $arry_res = json_decode($response, true);
-                if (json_last_error() !== JSON_ERROR_NONE) {
-                    $xtoken ="";
-                    $datetime_expired ="";
-                }else{
-                    if($arry_res['response']['code']!==200) {
-                        $xtoken ="";
-                        $datetime_expired ="";
-                    }else{
-                        $metadata = $arry_res['metadata'];
-                        $datetime_expired = $metadata['datetime_expired'];
-                        $xtoken = $metadata['x-token'];
-                    }
-                }
-            }else{
-                //Cek Apakah xtoken expired
-                if(date('Y-m-d H:i:s')<$_SESSION['datetime_expired']){
-                    //Apabila Masih Aktif Maka Buka Dari Session
-                    $xtoken=$_SESSION['xtoken'];
-                    $datetime_expired=$_SESSION['datetime_expired'];
-                }else{
-                    //Apabila sudah Expired
-                    $response=GenerateXtoken($url_server,$user_key_server,$password_server);
-                    $arry_res = json_decode($response, true);
-                    if (json_last_error() !== JSON_ERROR_NONE) {
-                        $xtoken ="";
-                        $datetime_expired ="";
-                    }else{
-                        if($arry_res['response']['code']!==200) {
-                            $xtoken ="";
-                            $datetime_expired ="";
-                        }else{
-                            $metadata = $arry_res['metadata'];
-                            $datetime_expired = $metadata['datetime_expired'];
-                            $xtoken = $metadata['x-token'];
-                        }
-                    }
-                }
-            }
-            if(empty($xtoken)){
-                echo '<option value="">Pilih</option>';
-            }else{
-                //Buat Session
-                $_SESSION['datetime_expired'] = $datetime_expired;
-                $_SESSION['xtoken'] = $xtoken;
-                //Buka Data
-                $ListKabupaten=ListKabupaten($url_server,$xtoken,$id_propinsi);
-                $array_list_kabupaten= json_decode($ListKabupaten, true);
-                if($array_list_kabupaten['response']['code']!==200) {
-                    echo '<option value="">Pilih</option>';
-                }else{
-                    echo '<option value="">Pilih</option>';
-                    $kabupaten = $array_list_kabupaten['metadata'];
-                    foreach($kabupaten as $list_kabupaten){
-                        $id_kabupaten=$list_kabupaten['id_kabupaten'];
-                        $kabupaten=$list_kabupaten['kabupaten'];
-                        if($GetKabupaten==$kabupaten){
-                            echo '<option selected value="'.$id_kabupaten.'">'.$kabupaten.'</option>';
-                        }else{
-                            echo '<option value="'.$id_kabupaten.'">'.$kabupaten.'</option>';
-                        }
-                    }
-                }
-            }
-        }
+}
+include '../../_Config/Connection.php';
+include '../../_Config/GlobalFunction.php';
+
+// Memastikan ID provinsi berbentuk skalar sebelum dipakai untuk meminta data backend.
+$provinceInput = $_POST['id_propinsi'] ?? '';
+if (!is_scalar($provinceInput) || trim((string) $provinceInput) === '') {
+    echo '<option value="">Pilih</option>';
+    exit;
+}
+$provinceId = validateAndSanitizeInput((string) $provinceInput);
+$selectedCountyRaw = $_POST['GetKabupaten'] ?? '';
+$selectedCounty = is_scalar($selectedCountyRaw) ? (string) $selectedCountyRaw : '';
+
+// Memakai token sesi yang aktif atau meminta token baru bila perlu.
+$sessionToken = $_SESSION['xtoken'] ?? '';
+$sessionExpiry = $_SESSION['datetime_expired'] ?? '';
+$token = '';
+$tokenExpiry = '';
+if (is_scalar($sessionToken)
+    && is_scalar($sessionExpiry)
+    && (string) $sessionToken !== ''
+    && (string) $sessionExpiry > date('Y-m-d H:i:s')) {
+    $token = (string) $sessionToken;
+    $tokenExpiry = (string) $sessionExpiry;
+} else {
+    $tokenResponseRaw = GenerateXtoken($url_server, $user_key_server, $password_server);
+    $tokenResponse = is_string($tokenResponseRaw) ? json_decode($tokenResponseRaw, true) : null;
+    $tokenStatus = is_array($tokenResponse['response'] ?? null) ? $tokenResponse['response'] : [];
+    $tokenMetadata = is_array($tokenResponse['metadata'] ?? null) ? $tokenResponse['metadata'] : [];
+    if (is_array($tokenResponse) && (int) ($tokenStatus['code'] ?? 0) === 200) {
+        $token = is_scalar($tokenMetadata['x-token'] ?? null) ? (string) $tokenMetadata['x-token'] : '';
+        $tokenExpiry = is_scalar($tokenMetadata['datetime_expired'] ?? null)
+            ? (string) $tokenMetadata['datetime_expired']
+            : '';
     }
+}
+
+echo '<option value="">Pilih</option>';
+if ($token === '') {
+    exit;
+}
+
+// Menyimpan token yang dipakai dan meminta data kabupaten dari backend.
+$_SESSION['xtoken'] = $token;
+$_SESSION['datetime_expired'] = $tokenExpiry;
+$countyResponseRaw = ListKabupaten($url_server, $token, $provinceId);
+$countyResponse = is_string($countyResponseRaw) ? json_decode($countyResponseRaw, true) : null;
+$countyStatus = is_array($countyResponse['response'] ?? null) ? $countyResponse['response'] : [];
+$countyList = (is_array($countyResponse) && (int) ($countyStatus['code'] ?? 0) === 200
+    && is_array($countyResponse['metadata'] ?? null))
+    ? $countyResponse['metadata']
+    : [];
+
+// Merender pilihan kabupaten dengan ID dan label yang sudah di-escape.
+foreach ($countyList as $countyItem) {
+    if (!is_array($countyItem)) {
+        continue;
+    }
+    $countyIdRaw = $countyItem['id_kabupaten'] ?? '';
+    $countyNameRaw = $countyItem['kabupaten'] ?? '';
+    if (!is_scalar($countyIdRaw) || !is_scalar($countyNameRaw)) {
+        continue;
+    }
+    $countyId = htmlspecialchars((string) $countyIdRaw, ENT_QUOTES, 'UTF-8');
+    $countyName = htmlspecialchars((string) $countyNameRaw, ENT_QUOTES, 'UTF-8');
+    $selectedAttribute = $selectedCounty === (string) $countyNameRaw ? ' selected' : '';
+    echo '<option' . $selectedAttribute . ' value="' . $countyId . '">' . $countyName . '</option>';
+}
 ?>

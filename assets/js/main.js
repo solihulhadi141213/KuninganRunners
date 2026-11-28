@@ -15,7 +15,11 @@
   const preloader = document.querySelector('#preloader');
 
   if (preloader) {
-    const removePreloader = () => preloader.remove();
+    const minimumDisplayTime = 450;
+    const removePreloader = () => {
+      const remainingTime = Math.max(0, minimumDisplayTime - performance.now());
+      window.setTimeout(() => preloader.remove(), remainingTime);
+    };
 
     if (document.readyState === 'complete') {
       removePreloader();

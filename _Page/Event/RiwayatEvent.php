@@ -73,8 +73,8 @@
                                 <strong class="text-dark text-end"><?php echo htmlspecialchars($registrationFeeLabel, ENT_QUOTES, 'UTF-8'); ?></strong>
                             </div>
                             <?php if ($historyEventIdRaw !== '') { ?>
-                                <a class="btn btn-primary btn-sm mt-auto align-self-start" href="index.php?Page=DetailPendaftaranEvent&amp;id=<?php echo $historyEventId; ?>">
-                                    <i class="bi bi-arrow-right-circle" aria-hidden="true"></i> Lihat pendaftaran
+                                <a class="home-more-link mt-auto align-self-center" href="index.php?Page=DetailPendaftaranEvent&amp;id=<?php echo $historyEventId; ?>">
+                                    Lihat pendaftaran
                                 </a>
                             <?php } else { ?>
                                 <span class="text-secondary mt-auto">Detail event tidak tersedia.</span>

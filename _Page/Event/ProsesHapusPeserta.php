@@ -100,37 +100,44 @@
         ),
     ));
 
-    // Tambahkan opsi ini jika Anda ingin menonaktifkan verifikasi SSL
+    // Mengirim permintaan penghapusan ke backend dengan konfigurasi transport proyek.
     curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
     curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
     $response = curl_exec($curl);
-    //Konmdisi Response Error
+
+    // Menampilkan pesan error koneksi tanpa memakai variabel yang belum diinisialisasi.
     if (curl_errno($curl)) {
+        $errorMessage = htmlspecialchars(curl_error($curl), ENT_QUOTES, 'UTF-8');
+        curl_close($curl);
         echo '
-            <div class="alert alert-danger">'.$error_msg.'</div>
+            <div class="alert alert-danger">'.$errorMessage.'</div>
         ';
         exit;
     }
+
+    // Menangani respons kosong dan memvalidasi struktur JSON dari backend.
     if (empty($response)) {
+        curl_close($curl);
         echo '
-            <div class="alert alert-danger">'.$message.'</div>
+            <div class="alert alert-danger">Tidak Ada Response Apapun</div>
         ';
         exit;
     }else{
         $arry = json_decode($response, true);
-        if ($arry['response']['code'] !== 200) {
-            $message =$arry['response']['message'];
-            $code =201; 
+        $apiStatus = is_array($arry['response'] ?? null) ? $arry['response'] : [];
+        if (!is_array($arry) || (int) ($apiStatus['code'] ?? 0) !== 200) {
+            $message = htmlspecialchars((string) ($apiStatus['message'] ?? 'Penghapusan peserta tidak berhasil.'), ENT_QUOTES, 'UTF-8');
+            curl_close($curl);
             echo '
                 <div class="alert alert-danger">'.$message.'</div>
             ';
             exit;
         }else{
+            curl_close($curl);
             echo '
                 <div class="alert alert-success" id="NotifikasiHapusPesertaBerhasil">Success</div>
             ';
             exit;
         }
     }
-    curl_close($curl);
 ?>

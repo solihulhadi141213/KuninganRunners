@@ -171,13 +171,17 @@
                             $jumlah_total_format='Rp ' . number_format($jumlah_total, 0, ',', '.');
 
                             //Redirect URL
-                            $url_redirect_back="$web_url/index.php?Page=DetailTransaksi&kode=$kode_transaksi";
+                            $url_redirect_back = (string) $web_url . '/index.php?Page=DetailTransaksi&kode=' . rawurlencode((string) $kode_transaksi);
+                            $snapScriptUrl = htmlspecialchars((string) $snap_url, ENT_QUOTES, 'UTF-8');
+                            $snapClientKey = htmlspecialchars((string) $client_key, ENT_QUOTES, 'UTF-8');
+                            $snapTokenJs = json_encode((string) $snap_token, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+                            $redirectUrlJs = json_encode($url_redirect_back, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
 ?>
                     <html>
                         <head>
                             <meta name="viewport" content="width=device-width, initial-scale=1">
                             <!-- @TODO: replace SET_YOUR_CLIENT_KEY_HERE with your client key -->
-                            <script type="text/javascript" src="<?php echo "$snap_url";?>" data-client-key="<?php echo "$client_key";?>"></script>
+                            <script type="text/javascript" src="<?php echo $snapScriptUrl; ?>" data-client-key="<?php echo $snapClientKey; ?>"></script>
                             <!-- Note: replace with src="https://app.midtrans.com/snap/snap.js" for Production environment -->
                         </head>
                         <body>
@@ -205,7 +209,7 @@
                                 var payButton = document.getElementById('pay-button');
                                 payButton.addEventListener('click', function () {
                                     $('#pay-button').html('Loading...');
-                                    window.snap.pay('<?php echo $snap_token; ?>', {
+                                    window.snap.pay(<?php echo $snapTokenJs ?: '""'; ?>, {
                                         onSuccess: function (result) {
                                             Swal.fire({
                                                 title: 'Berhasil!',
@@ -266,7 +270,7 @@
                                     });
 
                                     setTimeout(() => {
-                                        window.location.replace('<?php echo $url_redirect_back; ?>&v=' + scriptVersion);
+                                        window.location.replace(<?php echo $redirectUrlJs ?: '""'; ?> + '&v=' + scriptVersion);
                                     }, 5000); // Delay 5 detik
                                 }
                             </script>

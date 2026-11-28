@@ -113,14 +113,25 @@
                         $id_event_assesment_form = validateAndSanitizeInput($_POST['id_event_assesment_form']);
                         $form_type = validateAndSanitizeInput($_POST['form_type']);
                         if($form_type=="file_foto"||$form_type=="file_pdf"){
-                            if(empty($_FILES['form_value']['tmp_name'])){
+                            // Memeriksa status unggah dan path sementara sebelum membaca file.
+                            $uploadedFormFile = $_FILES['form_value'] ?? null;
+                            $tmp_file = is_array($uploadedFormFile) && is_scalar($uploadedFormFile['tmp_name'] ?? null)
+                                ? (string) $uploadedFormFile['tmp_name']
+                                : '';
+                            if (!is_array($uploadedFormFile)
+                                || (int) ($uploadedFormFile['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
+                                || $tmp_file === ''
+                                || !is_uploaded_file($tmp_file)) {
                                 $ValidasiFormByType="File Tidak Boleh Kosong";
                             }else{
-                                $ValidasiFormByType="Valid";
-                                $ukuran_file = $_FILES['form_value']['size']; 
-                                $tipe_file = $_FILES['form_value']['type']; 
-                                $tmp_file = $_FILES['form_value']['tmp_name'];
-                                $form_value = base64_encode(file_get_contents($tmp_file));
+                                // Encoding hanya dilakukan bila pembacaan menghasilkan isi file.
+                                $fileContents = @file_get_contents($tmp_file);
+                                if (!is_string($fileContents)) {
+                                    $ValidasiFormByType="File Tidak Dapat Dibaca";
+                                } else {
+                                    $ValidasiFormByType="Valid";
+                                    $form_value = base64_encode($fileContents);
+                                }
                             }
                         }else{
                             if(empty($_POST['form_value'])){

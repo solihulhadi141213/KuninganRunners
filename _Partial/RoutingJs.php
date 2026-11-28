@@ -12,7 +12,10 @@
                     echo '<script src="_Page/Pendaftaran/Pendaftaran.js"></script>';
                 }else{
                     if($_GET['Page']=="ResetPassword"||$_GET['Page']=="UbahPassword"){
-                        echo '<script src="_Page/ResetPassword/ResetPassword.js"></script>';
+                        // Gunakan versi waktu modifikasi agar browser memuat skrip reset password terbaru.
+                        $resetPasswordJsPath = dirname(__DIR__) . '/_Page/ResetPassword/ResetPassword.js';
+                        $resetPasswordJsVersion = is_file($resetPasswordJsPath) ? (string) filemtime($resetPasswordJsPath) : '1';
+                        echo '<script src="_Page/ResetPassword/ResetPassword.js?v=' . rawurlencode($resetPasswordJsVersion) . '"></script>';
                     }else{
                         if($_GET['Page']=="Profil"){
                             echo '<script src="_Page/Profil/Profil.js"></script>';
@@ -44,7 +47,11 @@
                                                             if($_GET['Page']=="DetailPendaftaranEvent"){
                                                                 echo '<script src="_Page/Event/Event.js?v=001"></script>';
                                                             }else{
-                                                                
+                                                                if($_GET['Page']=="Event"){
+                                                                    echo '<script src="_Page/EventHome/EventHome.js?v=001"></script>';
+                                                                }else{
+                                                                    
+                                                                }
                                                             }
                                                         }
                                                     }

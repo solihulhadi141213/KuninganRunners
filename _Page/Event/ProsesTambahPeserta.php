@@ -106,23 +106,30 @@
 
     //Menampilkan Form Assesment
     $GetListOfAssesment=ListAssesment($url_server,$xtoken,$id_event);
-    $ResponseAssesment=json_decode($GetListOfAssesment,true);
-    if($ResponseAssesment['response']['code']!==200){
-        echo '
-            <div class="alert alert-danger">'.$ResponseAssesment['response']['message'].'</div>
-        ';
+    $ResponseAssesment = is_string($GetListOfAssesment) ? json_decode($GetListOfAssesment, true) : null;
+    $assessmentStatus = is_array($ResponseAssesment['response'] ?? null) ? $ResponseAssesment['response'] : [];
+    if (!is_array($ResponseAssesment) || (int) ($assessmentStatus['code'] ?? 0) !== 200) {
+        $assessmentError = htmlspecialchars((string) ($assessmentStatus['message'] ?? 'Form assessment tidak dapat dimuat.'), ENT_QUOTES, 'UTF-8');
+        echo '<div class="alert alert-danger">' . $assessmentError . '</div>';
         exit;
     }
-    $metadata_assesment=$ResponseAssesment['metadata'];
+    $metadata_assesment = is_array($ResponseAssesment['metadata'] ?? null) ? $ResponseAssesment['metadata'] : [];
 
     $assesment_form=[];
     if(!empty(count($metadata_assesment))){
         foreach ($metadata_assesment as $list_assesment) {
-            $id_event_assesment_form=$list_assesment['id_event_assesment_form'];
-            if(empty($_POST[$id_event_assesment_form])){
+            if (!is_array($list_assesment) || !is_scalar($list_assesment['id_event_assesment_form'] ?? null)) {
+                continue;
+            }
+            $id_event_assesment_form = (string) $list_assesment['id_event_assesment_form'];
+            $assessmentInput = $_POST[$id_event_assesment_form] ?? '';
+            if (!is_scalar($assessmentInput)) {
+                $assessmentInput = '';
+            }
+            if(empty($assessmentInput)){
                 $assesment_value="";
             }else{
-                $assesment_value=$_POST[$id_event_assesment_form];
+                $assesment_value=$assessmentInput;
             }
             $assesment_form[]=[
                 "id_event_assesment_form" => $id_event_assesment_form,
@@ -164,9 +171,7 @@
     //Konmdisi Response Error
     if (curl_errno($curl)) {
         $error_msg = curl_error($curl);
-        echo '
-            <div class="alert alert-danger">'.$error_msg.'</div>
-        ';
+        echo '<div class="alert alert-danger">' . htmlspecialchars((string) $error_msg, ENT_QUOTES, 'UTF-8') . '</div>';
         exit;
     }
     if (empty($response)) {
@@ -178,15 +183,16 @@
     }
 
     $arry = json_decode($response, true);
-    if ($arry['response']['code'] !== 200) {
-        $message =$arry['response']['message'];
+    $backendStatus = is_array($arry['response'] ?? null) ? $arry['response'] : [];
+    if (!is_array($arry) || (int) ($backendStatus['code'] ?? 0) !== 200) {
+        $message = htmlspecialchars((string) ($backendStatus['message'] ?? 'Respons server tidak valid.'), ENT_QUOTES, 'UTF-8');
         echo '
             <div class="alert alert-danger">'.$message.'</div>
         ';
         exit; 
     }else{
-        $message=$arry['response']['message'];
-        $code =$arry['response']['code'];
+        $message = $backendStatus['message'] ?? '';
+        $code = (int) $backendStatus['code'];
         echo '
             <div class="alert alert-success" id="NotifikasiTambahPesertaBerhasil">Success</div>
         ';

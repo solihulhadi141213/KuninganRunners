@@ -9,18 +9,15 @@
         // Apabila Session X token tidak ada
         $response=GenerateXtoken($url_server,$user_key_server,$password_server);
         $arry_res = json_decode($response, true);
-        if (json_last_error() !== JSON_ERROR_NONE) {
+        $tokenStatus = is_array($arry_res['response'] ?? null) ? $arry_res['response'] : [];
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($arry_res)
+            || (int) ($tokenStatus['code'] ?? 0) !== 200) {
             $xtoken ="";
             $datetime_expired ="";
         }else{
-            if($arry_res['response']['code']!==200) {
-                $xtoken ="";
-                $datetime_expired ="";
-            }else{
-                $metadata = $arry_res['metadata'];
-                $datetime_expired = $metadata['datetime_expired'];
-                $xtoken = $metadata['x-token'];
-            }
+            $metadata = is_array($arry_res['metadata'] ?? null) ? $arry_res['metadata'] : [];
+            $datetime_expired = is_scalar($metadata['datetime_expired'] ?? null) ? (string) $metadata['datetime_expired'] : '';
+            $xtoken = is_scalar($metadata['x-token'] ?? null) ? (string) $metadata['x-token'] : '';
         }
     }else{
         //Cek Apakah xtoken expired
@@ -32,18 +29,15 @@
             //Apabila sudah Expired
             $response=GenerateXtoken($url_server,$user_key_server,$password_server);
             $arry_res = json_decode($response, true);
-            if (json_last_error() !== JSON_ERROR_NONE) {
+            $tokenStatus = is_array($arry_res['response'] ?? null) ? $arry_res['response'] : [];
+            if (json_last_error() !== JSON_ERROR_NONE || !is_array($arry_res)
+                || (int) ($tokenStatus['code'] ?? 0) !== 200) {
                 $xtoken ="";
                 $datetime_expired ="";
             }else{
-                if($arry_res['response']['code']!==200) {
-                    $xtoken ="";
-                    $datetime_expired ="";
-                }else{
-                    $metadata = $arry_res['metadata'];
-                    $datetime_expired = $metadata['datetime_expired'];
-                    $xtoken = $metadata['x-token'];
-                }
+                $metadata = is_array($arry_res['metadata'] ?? null) ? $arry_res['metadata'] : [];
+                $datetime_expired = is_scalar($metadata['datetime_expired'] ?? null) ? (string) $metadata['datetime_expired'] : '';
+                $xtoken = is_scalar($metadata['x-token'] ?? null) ? (string) $metadata['x-token'] : '';
             }
         }
     }
@@ -115,18 +109,34 @@
                         $code =201; 
                     }else{
                         $arry = json_decode($response, true);
-                        //Apabila Response Kode Bukan 200
-                        if ($arry['response']['code'] !== 200) {
-                            $message =$arry['response']['message'];
+                        $apiStatus = is_array($arry['response'] ?? null) ? $arry['response'] : [];
+                        // Tampilkan detail respons agar format/error dari API bisa ditelusuri.
+                        if (!is_array($arry) || !isset($apiStatus['code'])) {
+                            $jsonError = json_last_error();
+                            $responseDetail = trim((string) $response);
+                            if ($responseDetail === '') {
+                                $responseDetail = '[respons kosong]';
+                            }
+                            $message = 'Respons server tidak valid'
+                                . ($jsonError !== JSON_ERROR_NONE ? ' (' . json_last_error_msg() . ')' : ' (field response.code tidak ditemukan)')
+                                . '. Isi respons: ' . htmlspecialchars($responseDetail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                             $code =201; 
+                        // Menyimpan pesan backend jika permintaan reset ditolak.
+                        } elseif ((int) $apiStatus['code'] !== 200) {
+                            $message = is_scalar($apiStatus['message'] ?? null)
+                                ? (string) $apiStatus['message']
+                                : 'Permintaan reset password tidak berhasil.';
+                            $code =201;
                         }else{
                             //Apabila Berhasil
-                            $message=$arry['response']['message'];
-                            $code =$arry['response']['code'];
+                            $message = is_scalar($apiStatus['message'] ?? null)
+                                ? (string) $apiStatus['message']
+                                : 'Permintaan reset password berhasil dikirim.';
+                            $code = (int) $apiStatus['code'];
                         }
                     }
                 }
-                curl_close($curl);
+                // CurlHandle dibersihkan otomatis; curl_close() deprecated di PHP 8.5.
             }
         }
     }

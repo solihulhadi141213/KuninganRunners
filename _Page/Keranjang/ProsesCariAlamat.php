@@ -57,33 +57,40 @@
         $_SESSION['datetime_expired'] = $datetime_expired;
         $_SESSION['xtoken'] = $xtoken;
         //Apabila keyword tidak ada
-        if(empty($_POST['keyword_alamat'])){
+        $keywordInput = $_POST['keyword_alamat'] ?? '';
+        if (!is_scalar($keywordInput) || trim((string) $keywordInput) === '') {
             echo '
                 <div class="alert alert-danger">Silahkan Isi Keyword Pencarian Terlebih Dulu</div>
             ';
         }else{
-            $keyword=$_POST['keyword_alamat'];
+            $keyword = validateAndSanitizeInput((string) $keywordInput);
             $response=CariAlamat($url_server,$xtoken,$keyword);
             if(empty($response)){
                 echo '
                     <div class="alert alert-danger">Tidak ada response dari server</div>
                 ';
             }else{
-                $response_arry=json_decode($response,true);
-                if($response_arry['response']['code']!==200){
+                $response_arry = json_decode($response, true);
+                $addressStatus = is_array($response_arry['response'] ?? null) ? $response_arry['response'] : [];
+                if (!is_array($response_arry) || (int) ($addressStatus['code'] ?? 0) !== 200) {
+                    $addressError = htmlspecialchars((string) ($addressStatus['message'] ?? 'Respons pencarian alamat tidak valid.'), ENT_QUOTES, 'UTF-8');
                     echo '
-                        <div class="alert alert-danger">'.$response_arry['response']['message'].'</div>
+                        <div class="alert alert-danger">'.$addressError.'</div>
                     ';
                 }else{
                     echo '<div class="list-group list-group-numbered">';
                     $no=1;
-                    foreach ($response_arry['metadata'] as $list){
+                    $addressList = is_array($response_arry['metadata'] ?? null) ? $response_arry['metadata'] : [];
+                    foreach ($addressList as $list){
+                        if (!is_array($list) || !is_scalar($list['id'] ?? null) || !is_scalar($list['label'] ?? null)) {
+                            continue;
+                        }
+                        $addressValue = htmlspecialchars((string) $list['id'] . '-' . (string) $list['label'], ENT_QUOTES, 'UTF-8');
+                        $addressLabel = htmlspecialchars((string) $list['label'], ENT_QUOTES, 'UTF-8');
                         echo '
-                            <button type="button" class="list-group-item d-flex align-items-start pilih_alamat" data-id="'.$list['id'].'-'.$list['label'].'">
+                            <button type="button" class="list-group-item d-flex align-items-start pilih_alamat" data-id="'.$addressValue.'">
                                 <div class="ms-2">
-                                    <small class="text text-secondary">
-                                        <code class="text text-grayish mobile-text">'.$list['label'].'</code>
-                                    </small>
+                                    <small class="text-secondary mobile-text">'.$addressLabel.'</small>
                                 </div>    
                             </button>
                         ';

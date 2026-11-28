@@ -108,12 +108,12 @@
     <!doctype html>
     <html lang="id">
       <?php include "_Partial/Head.php"; ?>
-      <body class="<?php echo (empty($_GET['Page']) || (isset($_GET['Page']) && in_array($_GET['Page'], array('Login', 'LoginBerhasil', 'Profil', 'Galeri', 'RiwayatEvent', 'DetailEvent', 'DetailPendaftaranEvent', 'Merch', 'DetailMerch', 'Keranjang', 'RiwayatTransaksi', 'DetailTransaksi', 'Testimoni'), true))) ? 'home-layout' : ''; ?>">
+      <body class="<?php echo (empty($_GET['Page']) || (isset($_GET['Page']) && in_array($_GET['Page'], array('Login', 'ResetPassword', 'LoginBerhasil', 'Profil', 'Galeri', 'Event', 'RiwayatEvent', 'DetailEvent', 'DetailPendaftaranEvent', 'Merch', 'DetailMerch', 'Keranjang', 'RiwayatTransaksi', 'DetailTransaksi', 'Testimoni'), true))) ? 'home-layout' : ''; ?>">
         <!-- Preloader menutupi halaman sampai seluruh resource selesai dimuat. -->
         <div id="preloader" role="status" aria-label="Memuat halaman"></div>
         <?php include "_Partial/Header.php"; ?>
 
-        <main class="main<?php echo (empty($_GET['Page']) || (isset($_GET['Page']) && in_array($_GET['Page'], array('LoginBerhasil', 'Profil', 'Galeri', 'RiwayatEvent', 'DetailEvent', 'DetailPendaftaranEvent', 'DetailMerch', 'Merch', 'Keranjang', 'RiwayatTransaksi', 'DetailTransaksi', 'Testimoni'), true))) ? ' home-page' : ''; ?>">
+        <main class="main<?php echo (empty($_GET['Page']) || (isset($_GET['Page']) && in_array($_GET['Page'], array('Login', 'ResetPassword', 'LoginBerhasil', 'Profil', 'Galeri', 'Event', 'RiwayatEvent', 'DetailEvent', 'DetailPendaftaranEvent', 'DetailMerch', 'Merch', 'Keranjang', 'RiwayatTransaksi', 'DetailTransaksi', 'Testimoni'), true))) ? ' home-page' : ''; ?>">
           <?php
             include "_Partial/RoutingPage.php";
             include "_Partial/Modal.php";
@@ -123,13 +123,13 @@
         <!-- Navigasi cepat tersedia pada seluruh rute dan menempel di bawah viewport. -->
         <?php
           $quickNavPage = isset($_GET['Page']) ? (string) $_GET['Page'] : '';
-          $quickNavEventPages = array('RiwayatEvent', 'DetailEvent', 'DetailPendaftaranEvent');
+          $quickNavEventPages = array('Event', 'DetailEvent', 'DetailPendaftaranEvent');
           $quickNavMerchPages = array('Merch', 'DetailMerch', 'Keranjang', 'RiwayatTransaksi', 'DetailTransaksi');
           $quickNavGalleryPages = array('Galeri', 'Album', 'Vidio');
           $quickNavAccountPages = array('Login', 'LoginBerhasil', 'Pendaftaran', 'Pendaftaran-Berhasil', 'VerifikasiPendaftaran', 'Selesai', 'ResetPassword', 'PermintaanResetPasswordBerhasil', 'Profil', 'UbahPassword', 'UbahPasswordBerhasil');
         ?>
         <nav class="home-quick-nav" aria-label="Navigasi cepat">
-            <a href="index.php?Page=RiwayatEvent"<?php echo in_array($quickNavPage, $quickNavEventPages, true) ? ' class="active" aria-current="page"' : ''; ?> aria-label="Event" title="Daftar Event">
+            <a href="index.php?Page=Event"<?php echo in_array($quickNavPage, $quickNavEventPages, true) ? ' class="active" aria-current="page"' : ''; ?> aria-label="Event" title="Daftar Event">
                 <i class="bi bi-calendar3" aria-hidden="true"></i><span>Event</span>
             </a>
             <a href="index.php?Page=Merch"<?php echo in_array($quickNavPage, $quickNavMerchPages, true) ? ' class="active" aria-current="page"' : ''; ?> title="Daftar Merchandise">

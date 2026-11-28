@@ -60,6 +60,8 @@
         }else if($Page=="DetailTransaksi"){
             include "_Page/Transaksi/DetailTransaksi.php";
             include "_Page/Transaksi/ModalTransaksi.php";
+        }else if($Page=="Event"){
+            include "_Page/EventHome/Event.php";
         }
     }
 

@@ -116,7 +116,7 @@ Berikut ini peta komponen dan fungsinya :
   - accordion-body harus memiliki ukuran text lebih kecil dari accordion-header.
   - Warna accordion-body berbeda dan pada background putih, warnanya lebih cerah dari pada accordion-header.
   - Agar tidak membingungkan user, warna accordion-body dan accordion-header harus berbeda dengan menerapkan praktik baik UI/UX
-7. Ubah text yang menggunakan tag `<code></code>` dengan `<small class="text-muted"></small>`
+7. Jika menemukan halaman menggunakan tag `<code></code>` untuk menampilkan data maka ubah. Ubah text yang menggunakan tag `<code></code>` dengan `<small class="text-muted"></small>`
 
 ## Modal
 Routing modal pada `_Partial\Modal.php` berfungsi agar setiap halaman memiliki konteks modalnya masing-masing. Hal ini dilakukan dengan tujuan efisiensi dan kecepatan halaman yang lebih optimal. Berikut aturan penggunaan modal:

@@ -1,10 +1,16 @@
 <?php
-    //Buka Detail Member
-    $email_member=$_SESSION['email'];
-    $id_member_login=$_SESSION['id_member_login'];
-    $DetailProfilMember=DetailProfilMember($url_server,$xtoken,$email_member,$id_member_login);
-    $response=json_decode($DetailProfilMember,true);
-    if($response['response']['code']!==200){
+    // Mengambil data profil dan memeriksa struktur respons sebelum membaca metadata.
+    $email_member = is_scalar($_SESSION['email'] ?? null) ? (string) $_SESSION['email'] : '';
+    $id_member_login = is_scalar($_SESSION['id_member_login'] ?? null) ? (string) $_SESSION['id_member_login'] : '';
+    $profileResponseRaw = DetailProfilMember($url_server, $xtoken, $email_member, $id_member_login);
+    $profileResponse = is_string($profileResponseRaw) ? json_decode($profileResponseRaw, true) : null;
+    $profileStatus = is_array($profileResponse['response'] ?? null) ? $profileResponse['response'] : [];
+    $escapeProfileHtml = static function ($value): string {
+        return htmlspecialchars(is_scalar($value) ? (string) $value : '', ENT_QUOTES, 'UTF-8');
+    };
+
+    if (!is_array($profileResponse) || (int) ($profileStatus['code'] ?? 0) !== 200) {
+        $profileError = $escapeProfileHtml($profileStatus['message'] ?? 'Data profil tidak dapat dimuat.');
         echo '<section id="service-details mt-5" class="service-details section">';
         echo '  <div class="container">';
         echo '      <div class="row gy-5">';
@@ -13,7 +19,7 @@
         echo '                  <div class="service-box">';
         echo '                      <div class="alert alert-danger alert-dismissible fade show" role="alert">';
         echo '                          <small>';
-        echo '                              '.$response['response']['message'].'';
+        echo '                              '.$profileError;
         echo '                          </small>';
         echo '                      </div>';
         echo '                  </div>';
@@ -22,32 +28,33 @@
         echo '      </div>';
         echo '  </div>';
         echo '</section>';
-    }else{
-        $metadata=$response['metadata'];
-        $nama=$metadata['nama'];
-        $kontak=$metadata['kontak'];
-        $email=$metadata['email'];
-        $provinsi=$metadata['provinsi'];
-        $kabupaten=$metadata['kabupaten'];
-        $kecamatan=$metadata['kecamatan'];
-        $desa=$metadata['desa'];
-        $kode_pos=$metadata['kode_pos'];
-        $rt_rw=$metadata['rt_rw'];
-        $datetime=$metadata['datetime'];
-        $status=$metadata['status'];
-        $jumlah_keranjang=$metadata['jumlah_keranjang'];
-        $jumlah_pendaftaran_event=$metadata['jumlah_pendaftaran_event'];
-        $jumlah_transaksi_pembelian=$metadata['jumlah_transaksi_pembelian'];
-        $transaksi_pendaftaran_menunggu=$metadata['transaksi_pendaftaran_menunggu'];
-        $transaksi_pembelian_menunggu=$metadata['transaksi_pembelian_menunggu'];
-        $testimoni=$metadata['testimoni'];
-        $foto=$metadata['foto'];
+    } else {
+        // Menormalkan nilai profil untuk keluaran HTML dan operasi hitung.
+        $metadata = is_array($profileResponse['metadata'] ?? null) ? $profileResponse['metadata'] : [];
+        $nama = $metadata['nama'] ?? '';
+        $kontak = $metadata['kontak'] ?? '';
+        $email = $metadata['email'] ?? '';
+        $provinsi = $metadata['provinsi'] ?? '';
+        $kabupaten = $metadata['kabupaten'] ?? '';
+        $kecamatan = $metadata['kecamatan'] ?? '';
+        $desa = $metadata['desa'] ?? '';
+        $kode_pos = $metadata['kode_pos'] ?? '';
+        $rt_rw = $metadata['rt_rw'] ?? '';
+        $datetime = is_scalar($metadata['datetime'] ?? null) ? (string) $metadata['datetime'] : '';
+        $status = $metadata['status'] ?? '';
+        $jumlah_keranjang = is_numeric($metadata['jumlah_keranjang'] ?? null) ? (int) $metadata['jumlah_keranjang'] : 0;
+        $jumlah_pendaftaran_event = is_numeric($metadata['jumlah_pendaftaran_event'] ?? null) ? (int) $metadata['jumlah_pendaftaran_event'] : 0;
+        $jumlah_transaksi_pembelian = is_numeric($metadata['jumlah_transaksi_pembelian'] ?? null) ? (int) $metadata['jumlah_transaksi_pembelian'] : 0;
+        $transaksi_pendaftaran_menunggu = is_numeric($metadata['transaksi_pendaftaran_menunggu'] ?? null) ? (int) $metadata['transaksi_pendaftaran_menunggu'] : 0;
+        $transaksi_pembelian_menunggu = is_numeric($metadata['transaksi_pembelian_menunggu'] ?? null) ? (int) $metadata['transaksi_pembelian_menunggu'] : 0;
+        $testimoni = $metadata['testimoni'] ?? '';
+        $foto = is_scalar($metadata['foto'] ?? null) ? trim((string) $metadata['foto']) : '';
         if(empty($foto)){
             $foto="assets/img/No-Image.png";
         }
-        //Format Tanggal
-        $strtotime=strtotime($datetime);
-        $TanggalDaftar=date('d/m/Y H:i',$strtotime);
+        $foto = $escapeProfileHtml($foto);
+        $profileDateTimestamp = $datetime !== '' ? strtotime($datetime) : false;
+        $TanggalDaftar = $profileDateTimestamp !== false ? date('d/m/Y H:i', $profileDateTimestamp) : 'Tanggal tidak tersedia';
 ?>
     <div class="container mb-3">
         <div class="row">
@@ -60,7 +67,7 @@
             <?php
                 if(!empty($_SESSION['notifikasi_proses'])){
                     echo '<div class="alert alert-success alert-dismissible fade show" role="alert">';
-                    echo '  '.$_SESSION['notifikasi_proses'].'';
+                    echo '  '.$escapeProfileHtml($_SESSION['notifikasi_proses']);
                     echo '  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
                     echo '</div><br>';
                     //Hapus Session
@@ -68,7 +75,7 @@
                 }
                 if(!empty($_SESSION['notifikasi_proses_ubah_profil'])){
                     echo '<div class="alert alert-success alert-dismissible fade show" role="alert">';
-                    echo '  '.$_SESSION['notifikasi_proses_ubah_profil'].'';
+                    echo '  '.$escapeProfileHtml($_SESSION['notifikasi_proses_ubah_profil']);
                     echo '  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
                     echo '</div><br>';
                     //Hapus Session
@@ -78,7 +85,7 @@
                 if(!empty($transaksi_pendaftaran_menunggu)){
                     echo '<div class="alert alert-warning alert-dismissible fade show" role="alert">';
                     echo '  <small>';
-                    echo '      Anda memiliki <b>'.$transaksi_pendaftaran_menunggu.'</b> transaksi pendaftaran event yang menunggu pembayaran.';
+                    echo '      Anda memiliki <b>'.number_format($transaksi_pendaftaran_menunggu, 0, ',', '.').'</b> transaksi pendaftaran event yang menunggu pembayaran.';
                     echo '      Silahkan selesaikan pembayaran anda pada tauan ';
                     echo '      <a href="index.php?Page=RiwayatEvent">';
                     echo '          Berikut Ini';
@@ -90,7 +97,7 @@
                 if(!empty($transaksi_pembelian_menunggu)){
                     echo '<div class="alert alert-warning alert-dismissible fade show" role="alert">';
                     echo '  <small>';
-                    echo '      Anda memiliki <b>'.$transaksi_pembelian_menunggu.'</b> transaksi pembelian yang menunggu pembayaran.';
+                    echo '      Anda memiliki <b>'.number_format($transaksi_pembelian_menunggu, 0, ',', '.').'</b> transaksi pembelian yang menunggu pembayaran.';
                     echo '      Silahkan selesaikan pembayaran anda pada tauan ';
                     echo '      <a href="index.php?Page=RiwayatTransaksi">';
                     echo '          Berikut Ini';
@@ -112,7 +119,7 @@
                     <div class="box_custome_content">
                         <div class="row mt-3">
                             <div class="col-md-12 text-center">
-                                <img src="<?php echo $foto; ?>" alt="" width="200px">
+                                <img src="<?php echo $foto; ?>" alt="Foto profil <?php echo $escapeProfileHtml($nama); ?>" width="200">
                             </div>
                         </div>
                     </div>
@@ -190,7 +197,7 @@
                                 echo '      <div class="alert alert-danger alert-dismissible fade show" role="alert">';
                                 echo '          <small>';
                                 echo '              Anda belum melakukan verifikasi akun, silahkan lakukan verifikasi akun pada tautan ';
-                                echo '              <a href="index.php?Page=Pendaftaran-Berhasil&email='.$email_member.'">berikut ini.</a>';
+                                echo '              <a href="index.php?Page=Pendaftaran-Berhasil&amp;email='.rawurlencode($email_member).'">berikut ini.</a>';
                                 echo '          </small>';
                                 echo '      </div>';
                                 echo '  </div>';
@@ -215,9 +222,7 @@
                                 <small class="mobile-text">Nama</small>
                             </div>
                             <div class="col col-md-8">
-                                <small class="mobile-text">
-                                    <code class="text text-dark" id="GetName"><?php echo $nama; ?></code>
-                                </small>
+                                <small class="mobile-text text-muted" id="GetName"><?php echo $escapeProfileHtml($nama); ?></small>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -225,9 +230,7 @@
                                 <small class="mobile-text">Kontak (HP)</small>
                             </div>
                             <div class="col col-md-8">
-                                <small class="mobile-text">
-                                    <code class="text text-dark" id="GetKontak"><?php echo $kontak; ?></code>
-                                </small>
+                                <small class="mobile-text text-muted" id="GetKontak"><?php echo $escapeProfileHtml($kontak); ?></small>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -235,9 +238,7 @@
                                 <small class="mobile-text">Email</small>
                             </div>
                             <div class="col col-md-8">
-                                <small class="mobile-text">
-                                    <code class="text text-dark" id="GetEmail"><?php echo $email; ?></code>
-                                </small>
+                                <small class="mobile-text text-muted" id="GetEmail"><?php echo $escapeProfileHtml($email); ?></small>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -245,9 +246,7 @@
                                 <small class="mobile-text">Provinsi</small>
                             </div>
                             <div class="col col-md-8">
-                                <small class="mobile-text">
-                                    <code class="text text-dark" id="GetProvinsi"><?php echo $provinsi; ?></code>
-                                </small>
+                                <small class="mobile-text text-muted" id="GetProvinsi"><?php echo $escapeProfileHtml($provinsi); ?></small>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -255,9 +254,7 @@
                                 <small class="mobile-text">Kabupaten/Kota</small>
                             </div>
                             <div class="col col-md-8">
-                                <small class="mobile-text">
-                                    <code class="text text-dark" id="GetKabupaten"><?php echo $kabupaten; ?></code>
-                                </small>
+                                <small class="mobile-text text-muted" id="GetKabupaten"><?php echo $escapeProfileHtml($kabupaten); ?></small>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -265,9 +262,7 @@
                                 <small class="mobile-text">Kecamatan</small>
                             </div>
                             <div class="col col-md-8">
-                                <small class="mobile-text">
-                                    <code class="text text-dark" id="GetKecamatan"><?php echo $kecamatan; ?></code>
-                                </small>
+                                <small class="mobile-text text-muted" id="GetKecamatan"><?php echo $escapeProfileHtml($kecamatan); ?></small>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -275,9 +270,7 @@
                                 <small class="mobile-text">Desa/Kelurahan</small>
                             </div>
                             <div class="col col-md-8">
-                                <small class="mobile-text">
-                                    <code class="text text-dark" id="GetDesa"><?php echo $desa; ?></code>
-                                </small>
+                                <small class="mobile-text text-muted" id="GetDesa"><?php echo $escapeProfileHtml($desa); ?></small>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -285,15 +278,11 @@
                                 <small class="mobile-text">Alamat</small>
                             </div>
                             <div class="col col-md-8">
-                                <small class="mobile-text">
-                                    <?php 
-                                        if(empty($rt_rw)){
-                                            echo '<code class="text text-danger" id="GetRtRw">None</code>';
-                                        }else{
-                                            echo '<code class="text text-dark" id="GetRtRw">'.$rt_rw.'</code>';
-                                        }
-                                    ?>
-                                </small>
+                                <?php if (empty($rt_rw)) { ?>
+                                    <small class="mobile-text text-muted text-danger" id="GetRtRw">None</small>
+                                <?php } else { ?>
+                                    <small class="mobile-text text-muted" id="GetRtRw"><?php echo $escapeProfileHtml($rt_rw); ?></small>
+                                <?php } ?>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -301,15 +290,11 @@
                                 <small class="mobile-text">Kode Pos</small>
                             </div>
                             <div class="col col-md-8">
-                                <small class="mobile-text">
-                                    <?php 
-                                        if(empty($kode_pos)){
-                                            echo '<code class="text text-danger" id="GetKodePos">None</code>';
-                                        }else{
-                                            echo '<code class="text text-dark" id="GetKodePos">'.$kode_pos.'</code>';
-                                        }
-                                    ?>
-                                </small>
+                                <?php if (empty($kode_pos)) { ?>
+                                    <small class="mobile-text text-muted text-danger" id="GetKodePos">None</small>
+                                <?php } else { ?>
+                                    <small class="mobile-text text-muted" id="GetKodePos"><?php echo $escapeProfileHtml($kode_pos); ?></small>
+                                <?php } ?>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -317,15 +302,11 @@
                                 <small class="mobile-text">Status</small>
                             </div>
                             <div class="col col-md-8">
-                                <small class="mobile-text">
-                                    <?php
-                                        if($status=="Active"){
-                                            echo '<code class="text-success" id="GetStatus">'.$status.'</code>';
-                                        }else{
-                                            echo '<code class="text-danger" id="GetStatus">'.$status.'</code>';
-                                        }
-                                    ?>
-                                </small>
+                                <?php if ($status === 'Active') { ?>
+                                    <small class="mobile-text text-muted text-success" id="GetStatus"><?php echo $escapeProfileHtml($status); ?></small>
+                                <?php } else { ?>
+                                    <small class="mobile-text text-muted text-danger" id="GetStatus"><?php echo $escapeProfileHtml($status); ?></small>
+                                <?php } ?>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -333,23 +314,17 @@
                                 <small class="mobile-text">Tgl.Daftar</small>
                             </div>
                             <div class="col col-md-8">
-                                <small class="mobile-text">
-                                    <code class="text-dark">
-                                        <?php
-                                            echo "$TanggalDaftar";
-                                        ?>
-                                    </code>
-                                </small>
+                                <small class="mobile-text text-muted"><?php echo $escapeProfileHtml($TanggalDaftar); ?></small>
                             </div>
                         </div>
                     </div>
                     <div class="box_custome_footer">
                         <div class="row mt-3">
                             <div class="col-md-12 text-center">
-                                <button type="button" class="button_more m-2" class="button_more" data-bs-toggle="modal" data-bs-target="#ModalUbahPassword">
+                                <button type="button" class="button_more m-2" data-bs-toggle="modal" data-bs-target="#ModalUbahPassword">
                                     <i class="bi bi-key"></i> Ubah Password
                                 </button>
-                                <button type="button" class="button_more m-2" class="button_more" data-bs-toggle="modal" data-bs-target="#ModalUbahProfil">
+                                <button type="button" class="button_more m-2" data-bs-toggle="modal" data-bs-target="#ModalUbahProfil">
                                     <i class="bi bi-pencil"></i> Ubah Profil
                                 </button>
                             </div>

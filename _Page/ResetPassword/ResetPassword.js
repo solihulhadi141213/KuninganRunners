@@ -32,6 +32,18 @@ function updateCharacterLength(inputSelector, lengthSelector, maxLength) {
     });
 }
 updateCharacterLength('#password', '#password_length', 20);
+
+// Memuat ulang gambar captcha dengan URL unik agar browser mengambil gambar baru.
+$('#ReloadCaptcha').on('click', function () {
+    const $captchaImage = $('img[src*="_Page/Pendaftaran/Captcha.php"]');
+    if (!$captchaImage.length) {
+        return;
+    }
+
+    const captchaUrl = $captchaImage.attr('src').split('?')[0];
+    $captchaImage.attr('src', captchaUrl + '?v=' + Date.now());
+});
+
 //Kondisi saat tampilkan password
 $('#tampilkan_password').click(function(){
     if($(this).is(':checked')){

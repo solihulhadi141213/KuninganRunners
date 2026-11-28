@@ -127,12 +127,12 @@
         ?>
         <div class="container">
             <div class="row">
-                <div class="col-12">
+                <div class="col-12 d-flex justify-content-center">
                     <?php
                         //Jika Transaksi Belum Ada Ijinkan Bersangkutan Tambah Peserta
                         if(empty($detail_transaksi['kode_transaksi'])){
                             echo '
-                                <button type="button" class="button_pendaftaran mb-3" data-bs-toggle="modal" data-bs-target="#ModalTambahPeserta" data-id1="'.$id_event.'" data-id2="'.$id_member_login.'">
+                                <button type="button" class="home-more-link w-100 mb-3" data-bs-toggle="modal" data-bs-target="#ModalTambahPeserta" data-id1="'.$id_event.'" data-id2="'.$id_member_login.'">
                                     <i class="bi bi-plus"></i> Tambah Peserta
                                 </button>
                             ';

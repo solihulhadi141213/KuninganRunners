@@ -171,7 +171,7 @@
                                     }
                                 }
                             }
-                            curl_close($curl);
+                            // Handle cURL ditutup otomatis saat tidak lagi direferensikan.
                         }
                     }
                 }

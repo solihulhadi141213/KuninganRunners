@@ -110,17 +110,28 @@
                             </div>
                         ';
                     }else{
-                        $alamat=$_POST['alamt_pengiriman'];
-                        $kurir=$_POST['kurir'];
-                        $item_keranjang=$_POST['item_keranjang'];
+                        $alamatInput = $_POST['alamt_pengiriman'];
+                        $kurirInput = $_POST['kurir'];
+                        $item_keranjang = $_POST['item_keranjang'];
+                        if (!is_scalar($alamatInput) || !is_scalar($kurirInput) || !is_array($item_keranjang)) {
+                            echo '<div class="alert alert-danger">Data ongkir tidak valid.</div>';
+                            exit;
+                        }
+                        $alamat = (string) $alamatInput;
+                        $kurir = (string) $kurirInput;
                         //Hitung Berat
                         $berat_total = 0;
                         $item_keranjang =$_POST['item_keranjang'];
                         //Looping semua jumlah
                         foreach ($item_keranjang as $item_keranjang_list) {
-                            $explode=explode('|',$item_keranjang_list);
-                            $berat_list=$explode[5];
-                            $berat_total = $berat_total+$berat_list;
+                            if (!is_string($item_keranjang_list)) {
+                                continue;
+                            }
+                            $explode = explode('|', $item_keranjang_list);
+                            if (!isset($explode[5]) || !is_numeric($explode[5]) || (float) $explode[5] < 0) {
+                                continue;
+                            }
+                            $berat_total += (float) $explode[5];
                         }
                         //Pecah alamat pengiriman
                         $explode=explode('-',$alamat);
@@ -146,8 +157,9 @@
                                     </div>
                                 ';
                             }else{
-                                $response_arry=json_decode($response,true);
-                                if(empty($response_arry['response']['code'])){
+                                $response_arry = json_decode($response, true);
+                                $shippingStatus = is_array($response_arry['response'] ?? null) ? $response_arry['response'] : [];
+                                if (!is_array($response_arry) || (int) ($shippingStatus['code'] ?? 0) !== 200) {
                                     echo '
                                         <div class="row">
                                             <div col-md-12>
@@ -156,7 +168,8 @@
                                         </div>
                                     ';
                                 }else{
-                                    if(empty(count($response_arry['metadata']))){
+                                    $shippingOptions = is_array($response_arry['metadata'] ?? null) ? $response_arry['metadata'] : [];
+                                    if(empty($shippingOptions)){
                                         echo '
                                             <div class="row">
                                                 <div col-md-12>
@@ -177,21 +190,23 @@
                                                 <div class="col-md-9">
                                         ';
                                                 $no=1;
-                                                foreach ($response_arry['metadata'] as $list) {
-                                                    $name=$list['name'];
-                                                    $service=$list['service'];
-                                                    $description=$list['description'];
-                                                    $cost=$list['cost'];
-                                                    $etd=$list['etd'];
+                                                foreach ($shippingOptions as $list) {
+                                                    if (!is_array($list) || !is_scalar($list['service'] ?? null) || !is_numeric($list['cost'] ?? null)) {
+                                                        continue;
+                                                    }
+                                                    $service = htmlspecialchars((string) $list['service'], ENT_QUOTES, 'UTF-8');
+                                                    $description = htmlspecialchars((string) ($list['description'] ?? ''), ENT_QUOTES, 'UTF-8');
+                                                    $cost = (float) $list['cost'];
+                                                    $etd = htmlspecialchars((string) ($list['etd'] ?? ''), ENT_QUOTES, 'UTF-8');
                                                     //Foirmat Rupiah
                                                     $cost_format = 'Rp ' . number_format($cost, 0, ',', '.');
                                                     echo '
                                                         <div class="form-check mb-3">
-                                                            <input class="form-check-input" type="radio" name="cost_ongkir_item" id="ongkir_item_'.$no.'" value="'.$cost.'|'.$service.'">
+                                                            <input class="form-check-input" type="radio" name="cost_ongkir_item" id="ongkir_item_'.$no.'" value="'.htmlspecialchars((string) $cost, ENT_QUOTES, 'UTF-8').'|'.$service.'">
                                                             <label class="form-check-label" for="ongkir_item_'.$no.'">
-                                                                <small class="text-dark">'.$service.' ('.$cost_format.')</small><br>
+                                                                <small class="text-dark">'.$service.' ('.htmlspecialchars($cost_format, ENT_QUOTES, 'UTF-8').')</small><br>
                                                                 <small>
-                                                                    <code class="text-secondary">'.$description.' (Estimasi '.$etd.')</code>
+                                                                    <span class="text-secondary">'.$description.' (Estimasi '.$etd.')</span>
                                                                 </small>
                                                             </label>
                                                         </div>

@@ -43,8 +43,7 @@
             $keterangan=$metadata['keterangan'];
             $poster=$metadata['poster'];
             $event_poster=$metadata['event_poster'];
-            $rute=$metadata['rute'];
-            $kategori=$metadata['kategori'];
+            $kategori = is_array($metadata['kategori'] ?? null) ? $metadata['kategori'] : [];
             $memberHasEventRegistration = false;
             if ($memberCanRegisterForEvent) {
                 $memberRegistrationResponse = json_decode(DaftarPesertaByMember(
@@ -64,9 +63,9 @@
             $strtotime3=strtotime($mulai_pendaftaran);
             $strtotime4=strtotime($selesai_pendaftaran);
             $tanggal_mulai_format=date('d F Y (H:i T)',$strtotime1);
-            $tanggal_selesai_format=date('d/m/Y H:i',$strtotime2);
-            $mulai_pendaftaran_format=date('d/m/Y (H:i T)',$strtotime3);
-            $selesai_pendaftaran_format=date('d/m/Y( H:i T)',$strtotime4);
+            $tanggal_selesai_format=date('d F Y (H:i T)',$strtotime2);
+            $mulai_pendaftaran_format=date('d F Y (H:i T)',$strtotime3);
+            $selesai_pendaftaran_format=date('d F Y (H:i T)',$strtotime4);
             //Mengubah Image Ke base 64
             $image_data = base64_encode(file_get_contents($poster));
             $base64_image = "data:image/png;base64,$image_data";
@@ -74,31 +73,22 @@
             <div class="container">
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="home-about-card h-auto overflow-visible mb-4">
-                                <div class="row mb-3">
-                                    <div class="col-12">
-                                        <h3 class="mb-0"><?php echo htmlspecialchars((string) $nama_event, ENT_QUOTES, 'UTF-8'); ?></h3>
-                                    </div>
+                        <div class="home-about-card event-detail-card h-auto overflow-visible mb-4">
+                                <header class="event-detail-card-heading">
+                                    <h3 id="event-detail-name" class="mb-0"><?php echo htmlspecialchars((string) $nama_event, ENT_QUOTES, 'UTF-8'); ?></h3>
+                                </header>
+                                <div class="event-detail-poster-wrap mb-4">
+                                    <a class="glightbox event-detail-poster-link" href="<?php echo htmlspecialchars((string) $poster, ENT_QUOTES, 'UTF-8'); ?>" aria-label="Lihat poster <?php echo htmlspecialchars((string) $nama_event, ENT_QUOTES, 'UTF-8'); ?> ukuran penuh">
+                                        <img src="<?php echo htmlspecialchars($base64_image, ENT_QUOTES, 'UTF-8'); ?>" alt="Poster <?php echo htmlspecialchars((string) $nama_event, ENT_QUOTES, 'UTF-8'); ?>" class="event-detail-poster">
+                                    </a>
                                 </div>
-                                <div class="row mb-4">
-                                    <div class="col-md-4 mb-3">
-                                        <!-- Menampilkan Poster -->
-                                        <div class="row mb-3">
-                                            <div class="col-12">
-                                                <?php
-                                                    echo '
-                                                        <a class="glightbox" href="'.$poster.'">
-                                                            <img src="'.$base64_image.'" alt="Poster '.$nama_event.'" class="img-fluid rounded-3" width="100%">
-                                                        </a>
-                                                    ';
-                                                ?>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-3 border-1 border-bottom">
+                                <?php if (!empty($event_poster)) { ?>
+                                    <div class="row mb-3 border-1 border-bottom">
                                             <?php
                                                 if(!empty($event_poster)){
                                                     foreach($event_poster as $event_poster_list){
-                                                        $poster_event_url = $event_poster_list['poster_event_url'];
+                                                        $poster_event_url = htmlspecialchars((string) ($event_poster_list['poster_event_url'] ?? ''), ENT_QUOTES, 'UTF-8');
+                                                        if ($poster_event_url === '') { continue; }
                                                         echo '
                                                             <div class="col-3 mb-3">
                                                                 <a class="glightbox" href="'.$poster_event_url.'">
@@ -109,66 +99,53 @@
                                                     }
                                                 }
                                             ?>
+                                    </div>
+                                <?php } ?>
+                                <div class="row g-3 mb-4">
+                                    <div class="col-12 col-md-6">
+                                        <div class="event-detail-info-box h-100">
+                                            <span class="text-secondary fw-semibold">Tanggal Pelaksanaan</span>
+                                            <div class="text-dark"><?php echo htmlspecialchars($tanggal_mulai_format . ' - ' . $tanggal_selesai_format, ENT_QUOTES, 'UTF-8'); ?></div>
                                         </div>
                                     </div>
-                                    <div class="col-md-8 mb-3">
-                                        <div class="row mb-3">
-                                            <div class="col-md-12">
-                                                <span class="text-secondary fw-semibold">Keterangan/Deskripsi</span>
-                                            </div>
-                                            <div class="col-md-12">
-                                                <p class="mb-0 text-dark"><?php echo "$keterangan"; ?></p>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-3">
-                                            <div class="col-md-12">
-                                                <span class="text-secondary fw-semibold">Pelaksanaan</span>
-                                            </div>
-                                            <div class="col-md-12">
-                                                <span class="text-dark"><?php echo "$tanggal_mulai_format"; ?></span>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-3">
-                                            <div class="col-md-12">
-                                                <span class="text-secondary fw-semibold">Pendaftaran</span>
-                                            </div>
-                                            <div class="col-md-12">
-                                                <span class="text-dark"><?php echo "$mulai_pendaftaran_format - $selesai_pendaftaran_format"; ?></span>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-3">
-                                            <div class="col-md-12">
-                                                <span class="text-secondary fw-semibold">Kategori Event</span>
-                                            </div>
-                                            <div class="col-md-12">
-                                                <div class="credit text-dark">
-                                                        <ol>
-                                                            <?php
-                                                                foreach($kategori as $list_kategori){
-                                                                    $nama_kategori=$list_kategori['kategori'];
-                                                                    $deskripsi=$list_kategori['deskripsi'];
-                                                                    $biaya_pendaftaran=$list_kategori['biaya_pendaftaran'];
-                                                                    if(empty($biaya_pendaftaran)){
-                                                                        $biaya_pendaftaran=0;
-                                                                    }
-                                                                    //Format Rupiah
-                                                                    $BiayaPendaftaran="Rp " . number_format($biaya_pendaftaran, 0, ',', '.');
-                                                                    echo '<li class="mb-3">';
-                                                                    echo '  '.$nama_kategori.'<br>';
-                                                                    echo '  <small>'.$deskripsi.'</small><br>';
-                                                                    echo '  <small>Biaya pendaftaran: <span class="text-info">'.$BiayaPendaftaran.'</span></small><br>';
-                                                                    echo '';
-                                                                    echo '</li>';
-                                                                }
-                                                            ?>
-                                                        </ol>
-                                                </div>
-                                            </div>
+                                    <div class="col-12 col-md-6">
+                                        <div class="event-detail-info-box h-100">
+                                            <span class="text-secondary fw-semibold">Tanggal Pendaftaran</span>
+                                            <div class="text-dark"><?php echo htmlspecialchars($mulai_pendaftaran_format . ' - ' . $selesai_pendaftaran_format, ENT_QUOTES, 'UTF-8'); ?></div>
                                         </div>
                                     </div>
                                 </div>
+                                <div class="row g-3">
+                                    <div class="col-12 col-lg-6">
+                                        <section class="event-detail-content-box event-detail-description-box">
+                                            <h4 class="event-detail-subheading">Keterangan/Deskripsi</h4>
+                                            <div class="event-detail-description-content text-dark"><?php echo $keterangan; ?></div>
+                                        </section>
+                                    </div>
+                                    <div class="col-12 col-lg-6">
+                                        <section class="event-detail-content-box event-detail-categories-box">
+                                            <h4 class="event-detail-subheading">Kategori Event</h4>
+                                            <ul class="list-group event-category-list">
+                                                <?php foreach ($kategori as $list_kategori) {
+                                                    $categoryName = htmlspecialchars((string) ($list_kategori['kategori'] ?? 'Kategori'), ENT_QUOTES, 'UTF-8');
+                                                    $categoryDescription = htmlspecialchars((string) ($list_kategori['deskripsi'] ?? ''), ENT_QUOTES, 'UTF-8');
+                                                    $categoryFee = is_numeric($list_kategori['biaya_pendaftaran'] ?? null) ? (float) $list_kategori['biaya_pendaftaran'] : 0;
+                                                    $formattedFee = 'Rp ' . number_format($categoryFee, 0, ',', '.');
+                                                ?>
+                                                    <li class="list-group-item event-category-item">
+                                                        <div><strong><?php echo $categoryName; ?></strong>
+                                                            <?php if ($categoryDescription !== '') { ?><div class="small text-secondary"><?php echo $categoryDescription; ?></div><?php } ?>
+                                                        </div>
+                                                        <span class="event-category-fee"><?php echo $formattedFee; ?></span>
+                                                    </li>
+                                                <?php } ?>
+                                                <?php if (empty($kategori)) { ?><li class="list-group-item text-secondary">Kategori belum tersedia.</li><?php } ?>
+                                            </ul>
+                                        </section>
+                                    </div>
+                                </div>
                                 <div class="row mt-4">
-                                    <div class="col-md-12 d-flex flex-wrap gap-2">
+                                    <div class="col-md-12 d-flex justify-content-center">
                                         <?php if (!$memberCanRegisterForEvent) { ?>
                                             <div class="home-empty-state" role="status">
                                                 <p class="mb-3">Login terlebih dahulu untuk mendaftar event ini.</p>
@@ -181,70 +158,108 @@
                                                 <i class="bi bi-info-circle" aria-hidden="true"></i> Detail Pendaftaran
                                             </a>
                                         <?php } else { ?>
-                                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#ModalPendaftaranEvent">
+                                            <a href="index.php?Page=DetailPendaftaranEvent&id=<?php echo $id_event; ?>" class="home-more-link w-100">
                                                 <i class="bi bi-person-plus" aria-hidden="true"></i> Daftar Event
-                                            </button>
+</a>
                                         <?php } ?>
                                     </div>
                                 </div>
                         </div>
-                        <div class="home-about-card h-auto overflow-visible mb-4" id="ShowRuteEvent">
-                                <div class="row mb-3">
-                                    <div class="col-12">
-                                        <h3 class="mb-0"><i class="bi bi-map" aria-hidden="true"></i> Map &amp; Elevation</h3>
-                                    </div>
-                                </div>
+                        <div id="ShowRuteEvent">
+                            <header class="home-section-heading mb-4">
+                                <h2><i class="bi bi-map" aria-hidden="true"></i> Map &amp; Elevation</h2>
+                            </header>
                                 <?php
                                     $no_rute=1;
+                                    if (empty($kategori)) {
+                                        echo '<p class="home-empty-state" role="status">Kategori dan data rute event belum tersedia.</p>';
+                                    }
                                     foreach($kategori as $list_kategori){
-                                        $id_event_kategori=$list_kategori['id_event_kategori'];
-                                        $nama_kategori=$list_kategori['kategori'];
-                                        $deskripsi=$list_kategori['deskripsi'];
-                                        $rute_list=$list_kategori['rute'];
-                                        $biaya_pendaftaran=$list_kategori['biaya_pendaftaran'];
-                                        if(empty($biaya_pendaftaran)){
-                                            $biaya_pendaftaran=0;
+                                        if (!is_array($list_kategori)) {
+                                            continue;
                                         }
-                                        //Format Rupiah
-                                        $BiayaPendaftaran="Rp " . number_format($biaya_pendaftaran, 0, ',', '.');
-                                        if (!in_array(pathinfo($rute_list, PATHINFO_EXTENSION), ['gpx'])) {
+                                        $id_event_kategori = $list_kategori['id_event_kategori'] ?? '';
+                                        $nama_kategori     = htmlspecialchars((string) ($list_kategori['kategori'] ?? 'Kategori event'), ENT_QUOTES, 'UTF-8');
+                                        $deskripsi         = $list_kategori['deskripsi'] ?? '';
+                                        $rute_response     = $list_kategori['rute'] ?? null;
+                                        $rute_list         = is_scalar($rute_response) ? trim((string) $rute_response) : '';
+                                        echo '<article class="home-about-card h-auto overflow-visible mb-4">';
+                                        echo '  <h3><i class="bi bi-signpost-2" aria-hidden="true"></i> '.$nama_kategori.'</h3>';
+                                        if ($rute_list === '') {
+                                            echo '<p class="text-secondary mb-0">Rute belum tersedia untuk kategori ini.</p>';
+                                            echo '</article>';
+                                            $no_rute++;
+                                            continue;
+                                        }
+                                        $rute_parts = parse_url($rute_list);
+                                        $rute_path = is_array($rute_parts) ? ($rute_parts['path'] ?? '') : '';
+                                        $rute_extension = strtolower(pathinfo(is_string($rute_path) ? $rute_path : '', PATHINFO_EXTENSION));
+                                        $rute_scheme = strtolower((string) ($rute_parts['scheme'] ?? ''));
+                                        $rute_host = strtolower((string) ($rute_parts['host'] ?? ''));
+                                        $rute_host_valid = $rute_host === 'localhost'
+                                            || filter_var($rute_host, FILTER_VALIDATE_IP) !== false
+                                            || filter_var($rute_host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) !== false;
+                                        $rute_url_valid = is_array($rute_parts)
+                                            && in_array($rute_scheme, ['http', 'https'], true)
+                                            && $rute_host_valid;
+                                        if (!$rute_url_valid || $rute_extension !== 'gpx') {
+                                            $rute_response_display = json_encode($rute_response, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+                                            if ($rute_response_display === false) {
+                                                $rute_response_display = get_debug_type($rute_response);
+                                            }
                                             echo '<div class="row mb-3">';
                                             echo '  <div class="col-md-12">';
                                             echo '      <div class="alert alert-danger border-1 alert-dismissible fade show" role="alert">';
-                                            echo '          <small class="credit">';
-                                            echo '              <code class="text-dark">';
-                                            echo '                  File Rute memiliki format tidak didukung.';
-                                            echo '              </code>';
-                                            echo '          </small>';
+                                            echo '          <small class="text-dark">File rute kategori harus berupa URL HTTP/HTTPS dengan format GPX.<br>';
+                                            echo '          Nilai field <b>rute</b> dari server: <code>'.htmlspecialchars($rute_response_display, ENT_QUOTES, 'UTF-8').'</code><br>';
+                                            echo '          Ekstensi terdeteksi: <code>'.htmlspecialchars($rute_extension !== '' ? $rute_extension : '(kosong)', ENT_QUOTES, 'UTF-8').'</code></small>';
                                             echo '      </div>';
                                             echo '  </div>';
                                             echo '</div>';
                                         } else {
-                                            // Membaca file GPX dan mengekstrak data elevasi
-                                            $xml = simplexml_load_file($rute_list);
+                                            // Unduh isi GPX dari URL API, lalu parse tanpa pemuatan resource eksternal.
+                                            $routeCurl = curl_init($rute_list);
+                                            curl_setopt_array($routeCurl, [
+                                                CURLOPT_RETURNTRANSFER => true,
+                                                CURLOPT_FOLLOWLOCATION => true,
+                                                CURLOPT_MAXREDIRS => 5,
+                                                CURLOPT_CONNECTTIMEOUT => 10,
+                                                CURLOPT_TIMEOUT => 30,
+                                            ]);
+                                            $routeXmlContent = curl_exec($routeCurl);
+                                            $routeCurlError = curl_error($routeCurl);
+                                            $routeHttpStatus = (int) curl_getinfo($routeCurl, CURLINFO_HTTP_CODE);
+                                            $routeFetchFailed = curl_errno($routeCurl) !== 0
+                                                || $routeHttpStatus < 200
+                                                || $routeHttpStatus >= 400
+                                                || !is_string($routeXmlContent);
+                                            $xml = $routeFetchFailed
+                                                ? false
+                                                : @simplexml_load_string($routeXmlContent, 'SimpleXMLElement', LIBXML_NONET);
+                                            if ($xml === false) {
+                                                $routeReadError = $routeFetchFailed
+                                                    ? 'File rute tidak dapat diambil dari server (HTTP '.$routeHttpStatus.($routeCurlError !== '' ? '; '.$routeCurlError : '').').'
+                                                    : 'Isi file rute bukan XML GPX yang valid.';
+                                                echo '<div class="alert alert-warning" role="status"><small>'.htmlspecialchars($routeReadError, ENT_QUOTES, 'UTF-8').'</small></div>';
+                                            } else {
                                             $elevation_data = [];
-                                            foreach ($xml->trk->trkseg->trkpt as $trkpt) {
+                                            $routePoints = $xml->xpath('//*[local-name()="trkpt" or local-name()="rtept"]') ?: [];
+                                            foreach ($routePoints as $trkpt) {
                                                 $lat = (float) $trkpt['lat'];
                                                 $lon = (float) $trkpt['lon'];
-                                                $ele = (float) $trkpt->ele;
+                                                $elevationNodes = $trkpt->xpath('./*[local-name()="ele"]') ?: [];
+                                                $ele = isset($elevationNodes[0]) ? (float) $elevationNodes[0] : 0;
                                                 $elevation_data[] = ['lat' => $lat, 'lon' => $lon, 'elevation' => $ele];
                                             }
                                             // Mengubah data elevasi ke format JSON
                                             $elevation_json = json_encode($elevation_data);
-                                            echo '
-                                                <div class="row mb-3">
-                                                    <div class="col-12">
-                                                        <h2 class="text-dark">'.$no_rute.'. '.$nama_kategori.'</h2>
-                                                    </div>
-                                                </div>
-                                            ';
                                 ?>
                                 <script>
                                     var elevationData = <?php echo $elevation_json; ?>;
                                 </script>
                                 <div class="row mb-3">
                                     <div class="col-md-12 text-center">
-                                        <iframe src="<?php echo "$url_server/MapRute.php?id=$id_event_kategori"; ?>" style="width: 100%; height: 400px; border: none;"></iframe>
+                                        <iframe src="<?php echo htmlspecialchars($url_server . '/MapRute.php?id=' . rawurlencode((string) $id_event_kategori), ENT_QUOTES, 'UTF-8'); ?>" title="Peta rute <?php echo $nama_kategori; ?>" style="width: 100%; height: 400px; border: none;"></iframe>
                                     </div>
                                 </div>
                                 <div class="row mb-3">
@@ -340,7 +355,7 @@
                                     chart.render();
 
                                 </script>
-                                <?php } $no_rute++;} ?>
+                                <?php } } echo '</article>'; $no_rute++;} ?>
                         </div>
                         <div class="home-about-card h-auto overflow-visible mb-4">
                                 <div class="row mb-3 align-items-end">

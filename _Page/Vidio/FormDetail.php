@@ -10,7 +10,12 @@
         echo '  </div>';
         echo '</div>';
     }else{
-        $id_web_vidio=$_POST['id_web_vidio'];
+        $idRaw = $_POST['id_web_vidio'];
+        if (!is_scalar($idRaw)) {
+            echo '<div class="text-danger text-center"><small>ID video tidak valid.</small></div>';
+            return;
+        }
+        $id_web_vidio = validateAndSanitizeInput((string) $idRaw);
         include "../../_Config/Connection.php";
         include "../../_Config/GlobalFunction.php";
         if(empty($_SESSION['datetime_expired'])){
@@ -67,24 +72,27 @@
             $_SESSION['datetime_expired'] = $datetime_expired;
             $_SESSION['xtoken'] = $xtoken;
             $DetailVidio=WebDetailVidio($url_server,$xtoken,$id_web_vidio);
-            $arry_detail_vidio = json_decode($DetailVidio, true);
-            if($arry_detail_vidio['response']['code']!==200) {
+            $arry_detail_vidio = is_string($DetailVidio) ? json_decode($DetailVidio, true) : null;
+            $detailStatus = is_array($arry_detail_vidio['response'] ?? null) ? $arry_detail_vidio['response'] : [];
+            if (!is_array($arry_detail_vidio) || (int) ($detailStatus['code'] ?? 0) !== 200) {
+                $detailError = htmlspecialchars((string) ($detailStatus['message'] ?? 'Detail video tidak dapat dimuat.'), ENT_QUOTES, 'UTF-8');
                 echo '<div class="row">';
                 echo '  <div class="col-md-12 text-center">';
                 echo '      <small class="text-danger">';
-                echo '          <i>'.$arry_detail_vidio['response']['message'].'</i>';
+                echo '          <i>'.$detailError.'</i>';
                 echo '      </small>';
                 echo '  </div>';
                 echo '</div>';
             }else{
-                $metadata = $arry_detail_vidio['metadata'];
-                $title_vidio = $metadata['title_vidio'];
-                $deskripsi = $metadata['deskripsi'];
-                $datetime = $metadata['datetime'];
-                $iframe = $metadata['iframe'];
+                $metadata = is_array($arry_detail_vidio['metadata'] ?? null) ? $arry_detail_vidio['metadata'] : [];
+                $title_vidio = htmlspecialchars((string) ($metadata['title_vidio'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $deskripsi = htmlspecialchars((string) ($metadata['deskripsi'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $datetime = is_scalar($metadata['datetime'] ?? null) ? (string) $metadata['datetime'] : '';
+                // Iframe tetap dirender sebagai HTML embed yang disediakan backend.
+                $iframe = is_string($metadata['iframe'] ?? null) ? $metadata['iframe'] : '';
                 //Format Tanggal
                 $strtotime=strtotime($datetime);
-                $datetime_format=date('d M Y H:i',$strtotime);
+                $datetime_format = $strtotime !== false ? date('d M Y H:i', $strtotime) : '';
                 echo '<div class="row mt-4">';
                 echo '  <div class="col-md-12">';
                 echo '      '.$iframe.'';
